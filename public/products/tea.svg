@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <rect width="240" height="240" rx="4" fill="#f8fafc"/>
+  <ellipse cx="120" cy="190" rx="55" ry="12" fill="#e2e8f0"/>
+  <!-- Tea Pack Box -->
+  <rect x="75" y="65" width="90" height="120" rx="3" fill="#047857" stroke="#065f46" stroke-width="2"/>
+  <!-- Golden border trim -->
+  <rect x="83" y="73" width="74" height="104" rx="2" fill="none" stroke="#fbbf24" stroke-width="1.5"/>
+  <!-- Tea Leaf Emblem -->
+  <path d="M 120 90 C 135 100, 135 120, 120 130 C 105 120, 105 100, 120 90 Z" fill="#10b981"/>
+  <path d="M 120 92 L 120 128" stroke="#047857" stroke-width="1.5"/>
+  <!-- Label text -->
+  <text x="120" y="148" font-family="'Noto Serif Bengali', system-ui, sans-serif" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">প্রিমিয়াম চা</text>
+  <text x="120" y="162" font-family="'Noto Serif Bengali', system-ui, sans-serif" font-size="9" font-weight="600" fill="#fef08a" text-anchor="middle">ফ্যামিলি প্যাক ৪০০ গ্রাম</text>
+  <!-- Stamp -->
+  <rect x="65" y="202" width="110" height="20" rx="3" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+  <text x="120" y="216" font-family="'Noto Serif Bengali', system-ui, sans-serif" font-size="10" font-weight="700" fill="#065f46" text-anchor="middle">ইস্পাহানি মির্জাপুর চা</text>
+</svg>

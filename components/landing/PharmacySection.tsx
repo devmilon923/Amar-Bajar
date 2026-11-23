@@ -7,6 +7,7 @@ import { PHARMACY_ITEMS, PharmacyItem } from "@/lib/data/products";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductDetailsModal } from "@/components/product/ProductDetailsModal";
+import { useCart } from "@/components/cart/CartContext";
 
 interface PharmacySectionProps {
   onAddToCart?: (item: { id: string; title: string; price: number }) => void;
@@ -17,21 +18,19 @@ export function PharmacySection({
   onAddToCart,
   onPrescriptionUploaded,
 }: PharmacySectionProps) {
-  const [itemCounts, setItemCounts] = React.useState<Record<string, number>>(
-    {},
-  );
-  const [prescriptionUploaded, setPrescriptionUploaded] = React.useState(false);
+  const { addItem, decrementItem, items, openPrescriptionModal } = useCart();
   const [selectedDetailItem, setSelectedDetailItem] =
     React.useState<PharmacyItem | null>(null);
-  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   // Landing page displays a maximum of 2 rows (5 products per row = max 10 products)
   const displayItems = PHARMACY_ITEMS.slice(0, 10);
 
+  const getItemCount = (id: string) => {
+    return items.find((i) => i.id === id)?.quantity || 0;
+  };
+
   const handleAdd = (item: PharmacyItem) => {
-    const current = itemCounts[item.id] || 0;
-    const next = current + 1;
-    setItemCounts((prev) => ({ ...prev, [item.id]: next }));
+    addItem(item, "medicine");
     onAddToCart?.({
       id: item.id,
       title: `${item.name} (${item.unit})`,
@@ -40,25 +39,7 @@ export function PharmacySection({
   };
 
   const handleDecrement = (item: PharmacyItem) => {
-    const current = itemCounts[item.id] || 0;
-    if (current <= 1) {
-      setItemCounts((prev) => {
-        const copy = { ...prev };
-        delete copy[item.id];
-        return copy;
-      });
-    } else {
-      setItemCounts((prev) => ({ ...prev, [item.id]: current - 1 }));
-    }
-  };
-
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setPrescriptionUploaded(true);
-      onPrescriptionUploaded?.(file.name);
-      setTimeout(() => setPrescriptionUploaded(false), 3500);
-    }
+    decrementItem(item.id);
   };
 
   return (
@@ -110,29 +91,14 @@ export function PharmacySection({
           </div>
 
           <div className="shrink-0 w-full sm:w-auto">
-            <input
-              type="file"
-              ref={fileInputRef}
-              onChange={handleFileUpload}
-              accept="image/*,.pdf"
-              className="hidden"
-            />
             <Button
               size="sm"
-              onClick={() => fileInputRef.current?.click()}
-              className="w-full sm:w-auto h-8 px-4 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs rounded-sm cursor-pointer shadow-xs"
+              type="button"
+              onClick={() => openPrescriptionModal()}
+              className="w-full sm:w-auto h-8.5 px-4 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs rounded-sm cursor-pointer shadow-xs inline-flex items-center gap-1.5"
             >
-              {prescriptionUploaded ? (
-                <>
-                  <Check className="size-3.5 text-white" />
-                  <span>আপলোড সফল</span>
-                </>
-              ) : (
-                <>
-                  <UploadCloud className="size-3.5 text-white" />
-                  <span>প্রেসক্রিপশন আপলোড</span>
-                </>
-              )}
+              <UploadCloud className="size-3.5 text-white" />
+              <span>Order via Prescription (প্রেসক্রিপশন দিয়ে অর্ডার)</span>
             </Button>
           </div>
         </div>
@@ -144,7 +110,7 @@ export function PharmacySection({
               key={item.id}
               product={item}
               productType="medicine"
-              count={itemCounts[item.id] || 0}
+              count={getItemCount(item.id)}
               onAdd={() => handleAdd(item)}
               onDecrement={() => handleDecrement(item)}
               onOpenDetails={() => setSelectedDetailItem(item)}
@@ -173,7 +139,7 @@ export function PharmacySection({
           product={selectedDetailItem}
           productType="medicine"
           count={
-            selectedDetailItem ? itemCounts[selectedDetailItem.id] || 0 : 0
+            selectedDetailItem ? getItemCount(selectedDetailItem.id) : 0
           }
           onAdd={() => selectedDetailItem && handleAdd(selectedDetailItem)}
           onDecrement={() =>

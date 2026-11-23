@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <rect width="240" height="240" rx="4" fill="#f8fafc"/>
+  <ellipse cx="120" cy="190" rx="55" ry="12" fill="#e2e8f0"/>
+  <!-- Milk Powder Tin / Pack -->
+  <rect x="75" y="70" width="90" height="115" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="75" y="70" width="90" height="30" rx="3" fill="#2563eb"/>
+  <text x="120" y="90" font-family="'Noto Serif Bengali', system-ui, sans-serif" font-size="12" font-weight="800" fill="#ffffff" text-anchor="middle">ডানো মিল্ক</text>
+  <ellipse cx="120" cy="135" rx="25" ry="18" fill="#f8fafc" stroke="#93c5fd" stroke-width="1"/>
+  <circle cx="120" cy="135" r="12" fill="#3b82f6"/>
+  <path d="M 120 126 C 124 132, 126 137, 120 143 C 114 137, 116 132, 120 126 Z" fill="#ffffff"/>
+  <text x="120" y="172" font-family="'Noto Serif Bengali', system-ui, sans-serif" font-size="9" font-weight="700" fill="#1e40af" text-anchor="middle">ফুল ক্রিম গুঁড়া দুধ (১ কেজি)</text>
+  <!-- Stamp -->
+  <rect x="60" y="202" width="120" height="20" rx="3" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+  <text x="120" y="216" font-family="'Noto Serif Bengali', system-ui, sans-serif" font-size="10" font-weight="700" fill="#1d4ed8" text-anchor="middle">পুষ্টি ও ফ্যামিলি গুঁড়া দুধ</text>
+</svg>

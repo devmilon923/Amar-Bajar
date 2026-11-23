@@ -15,6 +15,7 @@ import {
   RiShoppingBag3Line,
   RiShoppingBag3Fill,
 } from "react-icons/ri";
+import { useCart } from "@/components/cart/CartContext";
 
 export type TabId = "home" | "bazar" | "pharmacy" | "gas" | "cart";
 
@@ -26,9 +27,11 @@ export interface MobileBottomNavProps {
 
 export function MobileBottomNav({
   activeTab = "home",
-  cartCount = 3,
+  cartCount,
 }: MobileBottomNavProps) {
   const pathname = usePathname();
+  const { cartCount: ctxCount, openCart } = useCart();
+  const effectiveCount = cartCount !== undefined && cartCount !== 3 ? cartCount : ctxCount;
   const [eventTab, setEventTab] = React.useState<TabId | null>(null);
 
   // Derive route-based tab directly during render
@@ -108,10 +111,10 @@ export function MobileBottomNav({
     {
       id: "cart" as TabId,
       label: "কার্ট ব্যাগ",
-      href: "/#cart",
+      href: "#cart",
       IconOutline: RiShoppingBag3Line,
       IconFilled: RiShoppingBag3Fill,
-      badge: cartCount,
+      badge: effectiveCount,
       badgeColor: "bg-emerald-600",
     },
   ];
@@ -125,6 +128,55 @@ export function MobileBottomNav({
         {tabs.map((tab) => {
           const isActive = currentTab === tab.id;
           const Icon = isActive ? tab.IconFilled : tab.IconOutline;
+
+          if (tab.id === "cart") {
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => openCart()}
+                className="group relative flex flex-col items-center justify-center min-w-[54px] min-h-[44px] py-1 transition-colors duration-150 ease-out select-none cursor-pointer"
+              >
+                {/* Active Indicator Bar */}
+                {isActive && (
+                  <span className="absolute top-0 h-0.5 w-7 rounded-full bg-emerald-600 transition-all duration-150 ease-out" />
+                )}
+
+                {/* Icon Container */}
+                <div className="relative flex items-center justify-center">
+                  <Icon
+                    className={`size-[22px] transition-colors duration-150 ease-out ${
+                      isActive
+                        ? "text-emerald-600 scale-105"
+                        : "text-slate-500 group-hover:text-slate-800"
+                    }`}
+                  />
+
+                  {/* Numeric Badge */}
+                  {typeof tab.badge === "number" && tab.badge > 0 && (
+                    <span
+                      className={`absolute -top-1.5 -right-2 flex h-4 min-w-[16px] items-center justify-center rounded-full ${
+                        tab.badgeColor || "bg-emerald-600"
+                      } px-1 text-[10px] font-bold text-white shadow-xs`}
+                    >
+                      {tab.badge > 99 ? "99+" : tab.badge}
+                    </span>
+                  )}
+                </div>
+
+                {/* Micro-Label */}
+                <span
+                  className={`mt-1 text-[10px] font-semibold tracking-tight transition-colors duration-150 ease-out ${
+                    isActive
+                      ? "text-emerald-600"
+                      : "text-slate-500 group-hover:text-slate-800"
+                  }`}
+                >
+                  {tab.label}
+                </span>
+              </button>
+            );
+          }
 
           return (
             <Link

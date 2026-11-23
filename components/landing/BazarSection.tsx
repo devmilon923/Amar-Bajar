@@ -7,22 +7,25 @@ import { BAZAR_ITEMS, BazarItem } from "@/lib/data/products";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductDetailsModal } from "@/components/product/ProductDetailsModal";
+import { useCart } from "@/components/cart/CartContext";
 
 interface BazarSectionProps {
   onAddToCart?: (item: { id: string; title: string; price: number }) => void;
 }
 
 export function BazarSection({ onAddToCart }: BazarSectionProps) {
-  const [itemCounts, setItemCounts] = React.useState<Record<string, number>>({});
+  const { addItem, decrementItem, items } = useCart();
   const [selectedDetailItem, setSelectedDetailItem] = React.useState<BazarItem | null>(null);
 
   // Landing page displays the top 10 most-selling products (2 rows of 5)
   const displayItems = BAZAR_ITEMS.slice(0, 10);
 
+  const getItemCount = (id: string) => {
+    return items.find((i) => i.id === id)?.quantity || 0;
+  };
+
   const handleAdd = (item: BazarItem) => {
-    const current = itemCounts[item.id] || 0;
-    const next = current + 1;
-    setItemCounts((prev) => ({ ...prev, [item.id]: next }));
+    addItem(item, "grocery");
     onAddToCart?.({
       id: item.id,
       title: `${item.bengaliName} (${item.unit})`,
@@ -31,16 +34,7 @@ export function BazarSection({ onAddToCart }: BazarSectionProps) {
   };
 
   const handleDecrement = (item: BazarItem) => {
-    const current = itemCounts[item.id] || 0;
-    if (current <= 1) {
-      setItemCounts((prev) => {
-        const copy = { ...prev };
-        delete copy[item.id];
-        return copy;
-      });
-    } else {
-      setItemCounts((prev) => ({ ...prev, [item.id]: current - 1 }));
-    }
+    decrementItem(item.id);
   };
 
   return (
@@ -81,7 +75,7 @@ export function BazarSection({ onAddToCart }: BazarSectionProps) {
               key={item.id}
               product={item}
               productType="grocery"
-              count={itemCounts[item.id] || 0}
+              count={getItemCount(item.id)}
               onAdd={() => handleAdd(item)}
               onDecrement={() => handleDecrement(item)}
               onOpenDetails={() => setSelectedDetailItem(item)}
@@ -109,7 +103,7 @@ export function BazarSection({ onAddToCart }: BazarSectionProps) {
           onClose={() => setSelectedDetailItem(null)}
           product={selectedDetailItem}
           productType="grocery"
-          count={selectedDetailItem ? itemCounts[selectedDetailItem.id] || 0 : 0}
+          count={selectedDetailItem ? getItemCount(selectedDetailItem.id) : 0}
           onAdd={() => selectedDetailItem && handleAdd(selectedDetailItem)}
           onDecrement={() => selectedDetailItem && handleDecrement(selectedDetailItem)}
         />

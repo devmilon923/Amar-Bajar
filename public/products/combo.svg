@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <rect width="240" height="240" rx="4" fill="#f8fafc"/>
+  <ellipse cx="120" cy="190" rx="60" ry="12" fill="#e2e8f0"/>
+  <!-- Basket -->
+  <path d="M 60 120 L 180 120 L 165 178 C 165 184, 75 184, 75 178 Z" fill="#d97706" stroke="#b45309" stroke-width="2"/>
+  <path d="M 60 120 Q 120 128 180 120" stroke="#78350f" stroke-width="1.5" fill="none"/>
+  <!-- Handle -->
+  <path d="M 80 120 C 80 75, 160 75, 160 120" stroke="#b45309" stroke-width="3" fill="none"/>
+  <!-- Veggies in Basket -->
+  <circle cx="95" cy="112" r="18" fill="#ef4444"/> <!-- Tomato -->
+  <ellipse cx="120" cy="108" rx="20" ry="16" fill="#a16207"/> <!-- Potato -->
+  <circle cx="145" cy="114" r="16" fill="#15803d"/> <!-- Green pepper/cabbage -->
+  <path d="M 120 78 L 138 102 L 126 106 Z" fill="#ea580c"/> <!-- Carrot -->
+  <!-- Stamp -->
+  <rect x="45" y="202" width="150" height="20" rx="3" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+  <text x="120" y="216" font-family="'Noto Serif Bengali', system-ui, sans-serif" font-size="10" font-weight="700" fill="#065f46" text-anchor="middle">সাপ্তাহিক তাজা সবজি কম্বো</text>
+</svg>

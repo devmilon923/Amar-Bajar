@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, ArrowRight, Flame, FileText, Clock, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useCart } from "@/components/cart/CartContext";
 
 interface HeroSlide {
   id: string;
@@ -92,6 +93,7 @@ const SLIDES: HeroSlide[] = [
 ];
 
 export function HeroBanner() {
+  const { openGasModal, openPrescriptionModal } = useCart();
   const [currentSlide, setCurrentSlide] = React.useState(0);
   const [isPaused, setIsPaused] = React.useState(false);
   const timerRef = React.useRef<NodeJS.Timeout | null>(null);
@@ -332,9 +334,9 @@ export function HeroBanner() {
           <div className="hidden lg:flex w-[30%] flex-col gap-3.5 justify-between">
             
             {/* Secondary Card 1: LP Gas Instant Booking */}
-            <Link
-              href="/#gas"
-              className="group relative flex-1 p-4 sm:p-5 rounded-sm border border-slate-200/90 bg-slate-50/70 hover:bg-white hover:border-orange-300 shadow-xs hover:shadow-sm transition-all duration-150 flex flex-col justify-between"
+            <div
+              onClick={() => openGasModal()}
+              className="group relative flex-1 p-4 sm:p-5 rounded-sm border border-slate-200/90 bg-slate-50/70 hover:bg-white hover:border-orange-300 shadow-xs hover:shadow-sm transition-all duration-150 flex flex-col justify-between cursor-pointer select-none"
             >
               <div>
                 <div className="flex items-center justify-between mb-2">
@@ -370,12 +372,12 @@ export function HeroBanner() {
                   <ArrowRight className="size-3.5" />
                 </span>
               </div>
-            </Link>
+            </div>
 
             {/* Secondary Card 2: Prescription Upload */}
-            <Link
-              href="/pharmacy"
-              className="group relative flex-1 p-4 sm:p-5 rounded-sm border border-slate-200/90 bg-slate-50/70 hover:bg-white hover:border-sky-300 shadow-xs hover:shadow-sm transition-all duration-150 flex flex-col justify-between"
+            <div
+              onClick={() => openPrescriptionModal()}
+              className="group relative flex-1 p-4 sm:p-5 rounded-sm border border-slate-200/90 bg-slate-50/70 hover:bg-white hover:border-sky-300 shadow-xs hover:shadow-sm transition-all duration-150 flex flex-col justify-between cursor-pointer select-none"
             >
               <div>
                 <div className="flex items-center justify-between mb-2">
@@ -411,7 +413,7 @@ export function HeroBanner() {
                   <ArrowRight className="size-3.5" />
                 </span>
               </div>
-            </Link>
+            </div>
 
           </div>
 

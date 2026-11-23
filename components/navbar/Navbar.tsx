@@ -16,6 +16,7 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useCart } from "@/components/cart/CartContext";
 
 export interface NavbarProps {
   cartCount?: number;
@@ -37,10 +38,14 @@ const SEARCH_SUGGESTIONS = [
 ];
 
 export function Navbar({
-  cartCount = 3,
-  cartTotal = "৳১,৪৭৫",
+  cartCount,
+  cartTotal,
 }: NavbarProps) {
   const router = useRouter();
+  const { cartCount: ctxCount, cartTotal: ctxTotal, openCart } = useCart();
+  const effectiveCount = cartCount !== undefined && cartCount !== 3 ? cartCount : ctxCount;
+  const effectiveTotal = cartTotal !== undefined && cartTotal !== "৳১,৪৭৫" ? cartTotal : `৳${ctxTotal.toLocaleString("bn-BD")}`;
+
   const [mobileSearchOpen, setMobileSearchOpen] = React.useState(false);
   const [supportModalOpen, setSupportModalOpen] = React.useState(false);
   const [searchQuery, setSearchQuery] = React.useState("");
@@ -185,25 +190,27 @@ export function Navbar({
           </Link>
 
           {/* Combined Cart Bag (Grocery + Medicine) */}
-          <Link
-            href="/#cart"
-            className="flex items-center gap-2.5 h-10 px-3.5 rounded-sm border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/30 transition-colors duration-150 group"
+          <button
+            type="button"
+            onClick={openCart}
+            className="flex items-center gap-2.5 h-10 px-3.5 rounded-sm border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/30 transition-colors duration-150 group cursor-pointer"
+            title="আপনার শপিং ব্যাগ দেখুন"
           >
             <div className="relative flex items-center justify-center">
               <ShoppingBag className="size-5 text-slate-700 group-hover:text-emerald-700 transition-colors" />
-              {cartCount > 0 && (
+              {effectiveCount > 0 && (
                 <span className="absolute -top-1.5 -right-2 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-emerald-600 px-1 text-[10px] font-bold text-white leading-none shadow-xs">
-                  {cartCount}
+                  {effectiveCount}
                 </span>
               )}
             </div>
             <div className="flex flex-col text-left leading-none">
               <span className="text-[10px] uppercase font-bold text-slate-400">ব্যাগ</span>
               <span className="text-xs font-bold text-slate-900 group-hover:text-emerald-700 mt-0.5">
-                {cartTotal}
+                {effectiveTotal}
               </span>
             </div>
-          </Link>
+          </button>
 
           {/* User Sign In */}
           <Link href="/#account">
@@ -223,6 +230,22 @@ export function Navbar({
             aria-label="Search"
           >
             {mobileSearchOpen ? <X className="size-5" /> : <Search className="size-5" />}
+          </button>
+
+          {/* Mobile Cart Bag Button */}
+          <button
+            type="button"
+            onClick={openCart}
+            className="relative flex items-center justify-center size-9 rounded-sm border border-slate-200/90 bg-slate-50/80 hover:bg-slate-100 text-slate-700 transition-colors duration-150 cursor-pointer shadow-2xs"
+            title="শপিং ব্যাগ"
+            aria-label="শপিং ব্যাগ"
+          >
+            <ShoppingBag className="size-4 text-emerald-600" />
+            {effectiveCount > 0 && (
+              <span className="absolute -top-1 -right-1 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-emerald-600 px-0.5 text-[9px] font-bold text-white leading-none">
+                {effectiveCount}
+              </span>
+            )}
           </button>
 
           {/* Customer Support Icon Button */}

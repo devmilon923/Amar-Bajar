@@ -7,26 +7,20 @@ import { HeroBanner } from "@/components/landing/HeroBanner";
 import { BazarSection } from "@/components/landing/BazarSection";
 import { PharmacySection } from "@/components/landing/PharmacySection";
 import { GasBookingSection } from "@/components/landing/GasBookingSection";
+import { TwoTrackExplainer } from "@/components/landing/TwoTrackExplainer";
 import { CustomerTrustBar } from "@/components/landing/CustomerTrustBar";
 import { Footer } from "@/components/landing/Footer";
 
 export default function Home() {
-  const [cartCount, setCartCount] = React.useState(3);
-  const [cartTotal, setCartTotal] = React.useState("৳১,৪৭৫");
   const [activeGasOrders, setActiveGasOrders] = React.useState(0);
   const [toastMessage, setToastMessage] = React.useState<string | null>(null);
 
-  // Track 1: Combined Cart (Grocery + Medicine)
+  // Track 1: Combined Cart notification
   const handleAddToCart = (item: {
     id: string;
     title: string;
     price: number;
   }) => {
-    setCartCount((prev) => prev + 1);
-    setCartTotal((prev) => {
-      const current = parseInt(prev.replace(/[^\d]/g, ""), 10) || 0;
-      return `৳${(current + item.price).toLocaleString("bn-BD")}`;
-    });
     setToastMessage(`"${item.title}" ব্যাগে যোগ করা হয়েছে।`);
     setTimeout(() => setToastMessage(null), 2500);
   };
@@ -64,16 +58,15 @@ export default function Home() {
       )}
 
       {/* Universal Hyperlocal Navbar */}
-      <Navbar
-        cartCount={cartCount}
-        cartTotal={cartTotal}
-        activeGasOrders={activeGasOrders}
-      />
+      <Navbar activeGasOrders={activeGasOrders} />
 
       {/* Main Content Feed */}
       <main className="flex-1 pb-16 md:pb-0">
         {/* 1. Hero Section: 70% Carousel + 30% Fixed Side Banners in one row */}
         <HeroBanner />
+
+        {/* Two-Track Fulfillment Explainer (Grocery+Medicine Combined vs Gas Standalone) */}
+        <TwoTrackExplainer />
 
         {/* 2. Track 1: Fresh Daily Grocery Bazar */}
         <BazarSection onAddToCart={handleAddToCart} />
@@ -95,7 +88,7 @@ export default function Home() {
       <Footer />
 
       {/* Mobile Social-Style Bottom Navigation Bar */}
-      <MobileBottomNav activeTab="home" cartCount={cartCount} />
+      <MobileBottomNav activeTab="home" />
     </div>
   );
 }

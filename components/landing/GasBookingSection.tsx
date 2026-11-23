@@ -2,82 +2,27 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { Flame, CheckCircle2, Scale, ShieldCheck, ArrowRight, RotateCcw } from "lucide-react";
+import { Flame, CheckCircle2, Scale, ShieldCheck, ArrowRight, RotateCcw, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-interface GasBrand {
-  id: string;
-  name: string;
-  fullName: string;
-  refillPrice: number;
-  newPrice: number;
-  image: string;
-  tagline: string;
-}
-
-const GAS_BRANDS: GasBrand[] = [
-  {
-    id: "bashundhara",
-    name: "বসুন্ধরা",
-    fullName: "বসুন্ধরা এলপি গ্যাস",
-    refillPrice: 1450,
-    newPrice: 3650,
-    image: "/products/gas-bashundhara.svg",
-    tagline: "সর্বোচ্চ নিরাপদ ও সিলযুক্ত",
-  },
-  {
-    id: "omera",
-    name: "ওমেরা",
-    fullName: "ওমেরা এলপি গ্যাস",
-    refillPrice: 1450,
-    newPrice: 3650,
-    image: "/products/gas-omera.svg",
-    tagline: "ইউরোপীয় স্ট্যান্ডার্ড প্রযুক্তি",
-  },
-  {
-    id: "beximco",
-    name: "বেক্সিমকো",
-    fullName: "বেক্সিমকো স্মার্ট এলপিজি",
-    refillPrice: 1470,
-    newPrice: 3700,
-    image: "/products/gas-beximco.svg",
-    tagline: "স্মার্ট কম্পোজিট সিলিন্ডার",
-  },
-  {
-    id: "bm",
-    name: "বিএম এনার্জি",
-    fullName: "বিএম এলপি গ্যাস",
-    refillPrice: 1440,
-    newPrice: 3600,
-    image: "/products/gas-bm.svg",
-    tagline: "দক্ষ নীল শিখা প্রযুক্তি",
-  },
-  {
-    id: "jamuna",
-    name: "যমুনা",
-    fullName: "যমুনা গ্যাস",
-    refillPrice: 1440,
-    newPrice: 3600,
-    image: "/products/gas-jamuna.svg",
-    tagline: "নির্ভরযোগ্য ও নিরাপদ",
-  },
-];
+import { GAS_BRANDS, GasBrand } from "@/lib/data/products";
+import { useCart } from "@/components/cart/CartContext";
 
 interface GasBookingSectionProps {
   onDirectGasOrder?: (brand: string, type: "refill" | "new", price: number) => void;
 }
 
 export function GasBookingSection({ onDirectGasOrder }: GasBookingSectionProps) {
+  const { openGasModal } = useCart();
   const [selectedBrand, setSelectedBrand] = React.useState<GasBrand>(GAS_BRANDS[0]);
+  const [selectedSize, setSelectedSize] = React.useState<"12kg" | "35kg">("12kg");
   const [orderType, setOrderType] = React.useState<"refill" | "new">("refill");
-  const [orderedSuccess, setOrderedSuccess] = React.useState(false);
 
-  const currentPrice = orderType === "refill" ? selectedBrand.refillPrice : selectedBrand.newPrice;
+  const sizePricing = selectedBrand.sizes[selectedSize];
+  const currentPrice = orderType === "refill" ? sizePricing.refillPrice : sizePricing.newPrice;
 
-  const handleOrder = () => {
-    setOrderedSuccess(true);
+  const handleLaunchModal = () => {
+    openGasModal(selectedBrand.id, selectedSize, orderType);
     onDirectGasOrder?.(selectedBrand.fullName, orderType, currentPrice);
-    setTimeout(() => setOrderedSuccess(false), 3500);
   };
 
   return (
@@ -101,11 +46,11 @@ export function GasBookingSection({ onDirectGasOrder }: GasBookingSectionProps) 
             </h2>
           </div>
           <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl">
-            ১২ কেজি স্ট্যান্ডার্ড সিলিন্ডার • দরজায় ডিজিটাল স্কেলে ওজন মেপে খালি সিলিন্ডার বদলে রিফিল অথবা সম্পূর্ণ নতুন প্যাকেজ বুঝে নিন।
+            ১২ কেজি পারিবারিক ও ৩৫ কেজি কমার্শিয়াল সিলিন্ডার • দরজায় ডিজিটাল স্কেলে ওজন মেপে খালি সিলিন্ডার বদলে রিফিল অথবা নতুন প্যাকেজ বুঝে নিন।
           </p>
         </div>
 
-        {/* 3-Step Clear Ordering Experience */}
+        {/* 4-Step Clear Ordering Experience */}
         <div className="rounded-sm border border-slate-200/90 bg-white p-4 sm:p-7 shadow-xs">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
             
@@ -124,12 +69,14 @@ export function GasBookingSection({ onDirectGasOrder }: GasBookingSectionProps) 
 
               <h3 className="text-base font-bold text-slate-900 mt-1">{selectedBrand.fullName}</h3>
               <span className="text-xs text-orange-700 font-semibold mt-0.5">{selectedBrand.tagline}</span>
-              <span className="text-[11px] text-slate-500 font-medium mt-0.5">১২ কেজি নেট গ্যাস ওজন • ভ্যান এক্সপ্রেস ডেলিভারি</span>
+              <span className="text-[11px] text-slate-500 font-medium mt-0.5">
+                {sizePricing.weightNet} • {sizePricing.sla}
+              </span>
 
               <div className="mt-4 pt-3 border-t border-slate-200/80 w-full flex items-center justify-around text-xs text-slate-600">
                 <span className="flex items-center gap-1 font-medium">
                   <Scale className="size-3.5 text-emerald-600" />
-                  ওজন মেপে বুঝে নিন
+                  ওজন মেপে নিন
                 </span>
                 <span className="flex items-center gap-1 font-medium">
                   <ShieldCheck className="size-3.5 text-emerald-600" />
@@ -138,12 +85,12 @@ export function GasBookingSection({ onDirectGasOrder }: GasBookingSectionProps) 
               </div>
             </div>
 
-            {/* 3 Step Interactive Workflow (Right) */}
-            <div className="lg:col-span-8 space-y-6">
+            {/* Interactive Workflow (Right) */}
+            <div className="lg:col-span-8 space-y-5">
               
               {/* Step 1: Select Cylinder Brand */}
               <div>
-                <div className="flex items-center justify-between mb-2.5">
+                <div className="flex items-center justify-between mb-2">
                   <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
                     ধাপ ১: সিলিন্ডার ব্র্যান্ড বেছে নিন
                   </label>
@@ -152,6 +99,7 @@ export function GasBookingSection({ onDirectGasOrder }: GasBookingSectionProps) 
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
                   {GAS_BRANDS.map((brand) => {
                     const isSelected = selectedBrand.id === brand.id;
+                    const bPrice = brand.sizes[selectedSize].refillPrice;
                     return (
                       <button
                         key={brand.id}
@@ -159,13 +107,13 @@ export function GasBookingSection({ onDirectGasOrder }: GasBookingSectionProps) 
                         onClick={() => setSelectedBrand(brand)}
                         className={`h-11 px-3 rounded-sm border text-xs font-bold transition-all duration-150 cursor-pointer flex flex-col items-center justify-center ${
                           isSelected
-                            ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
+                            ? "bg-orange-600 text-white border-orange-600 shadow-xs"
                             : "bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200"
                         }`}
                       >
                         <span>{brand.name}</span>
-                        <span className={`text-[10px] ${isSelected ? "text-emerald-100" : "text-slate-400"}`}>
-                          ৳{brand.refillPrice}
+                        <span className={`text-[10px] ${isSelected ? "text-orange-100" : "text-slate-400"}`}>
+                          ৳{bPrice.toLocaleString()}
                         </span>
                       </button>
                     );
@@ -173,81 +121,126 @@ export function GasBookingSection({ onDirectGasOrder }: GasBookingSectionProps) 
                 </div>
               </div>
 
-              {/* Step 2: Select Package Type (Refill vs New) */}
+              {/* Step 2: Select Size (12kg vs 35kg) */}
               <div>
-                <div className="flex items-center justify-between mb-2.5">
+                <div className="flex items-center justify-between mb-2">
                   <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                    ধাপ ২: প্যাকেজ নির্বাচন করুন
+                    ধাপ ২: সিলিন্ডার সাইজ নির্বাচন
+                  </label>
+                  <span className="text-[11px] text-slate-500">পারিবারিক বা কমার্শিয়াল</span>
+                </div>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div
+                    onClick={() => setSelectedSize("12kg")}
+                    className={`p-3 rounded-sm border cursor-pointer select-none transition-all ${
+                      selectedSize === "12kg"
+                        ? "border-2 border-orange-600 bg-orange-50/40 text-slate-900 font-bold shadow-2xs"
+                        : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-0.5">
+                      <span className="text-xs font-bold">১২ কেজি স্ট্যান্ডার্ড</span>
+                      <span className="text-[10px] text-orange-700 font-semibold">পারিবারিক</span>
+                    </div>
+                    <span className="text-[11px] text-slate-500 block">
+                      বাসাবাড়ির নিয়মিত রান্নার জন্য আদর্শ
+                    </span>
+                  </div>
+
+                  <div
+                    onClick={() => setSelectedSize("35kg")}
+                    className={`p-3 rounded-sm border cursor-pointer select-none transition-all ${
+                      selectedSize === "35kg"
+                        ? "border-2 border-orange-600 bg-orange-50/40 text-slate-900 font-bold shadow-2xs"
+                        : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-0.5">
+                      <span className="text-xs font-bold">৩৫ কেজি কমার্শিয়াল</span>
+                      <span className="text-[10px] text-orange-700 font-semibold">ভারী সিলিন্ডার</span>
+                    </div>
+                    <span className="text-[11px] text-slate-500 block">
+                      রেস্তোরাঁ ও যৌথ পরিবারের রান্নার জন্য
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Step 3: Select Package Type (Refill vs New) */}
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                    ধাপ ৩: প্যাকেজ নির্বাচন করুন
                   </label>
                   <span className="text-[11px] text-orange-700 font-semibold flex items-center gap-1">
                     <RotateCcw className="size-3" />
                     খালি সিলিন্ডার বিনিময় প্রয়োজন
                   </span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   
                   {/* Option A: Refill with exchange */}
                   <div
                     onClick={() => setOrderType("refill")}
-                    className={`p-4 rounded-sm border cursor-pointer transition-all duration-150 select-none ${
+                    className={`p-3.5 rounded-sm border cursor-pointer transition-all duration-150 select-none ${
                       orderType === "refill"
                         ? "border-2 border-emerald-600 bg-emerald-50/20 shadow-xs"
                         : "border border-slate-200 bg-white hover:border-slate-300"
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-sm font-bold text-slate-900">
+                      <span className="text-xs sm:text-sm font-bold text-slate-900">
                         খালি সিলিন্ডার দিয়ে রিফিল
                       </span>
-                      <span className={`size-4 rounded-full border flex items-center justify-center ${
+                      <span className={`size-3.5 rounded-full border flex items-center justify-center ${
                         orderType === "refill" ? "border-emerald-600" : "border-slate-300"
                       }`}>
                         {orderType === "refill" && <span className="size-2 rounded-full bg-emerald-600" />}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-500 leading-relaxed">
+                    <p className="text-[11px] text-slate-500 leading-relaxed">
                       বাসায় যেকোনো ব্র্যান্ডের খালি সিলিন্ডার থাকলে তা বদলে ভর্তি সিলিন্ডার বুঝে নিন।
                     </p>
-                    <div className="mt-3 text-base font-extrabold text-slate-900">
-                      ৳{selectedBrand.refillPrice.toLocaleString()}
+                    <div className="mt-2 text-sm font-extrabold text-slate-900">
+                      ৳{sizePricing.refillPrice.toLocaleString()}
                     </div>
                   </div>
 
                   {/* Option B: New Cylinder Package */}
                   <div
                     onClick={() => setOrderType("new")}
-                    className={`p-4 rounded-sm border cursor-pointer transition-all duration-150 select-none ${
+                    className={`p-3.5 rounded-sm border cursor-pointer transition-all duration-150 select-none ${
                       orderType === "new"
                         ? "border-2 border-emerald-600 bg-emerald-50/20 shadow-xs"
                         : "border border-slate-200 bg-white hover:border-slate-300"
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-sm font-bold text-slate-900">
-                        সম্পূর্ণ নতুন প্যাকেজ (সিলিন্ডারসহ)
+                      <span className="text-xs sm:text-sm font-bold text-slate-900">
+                        নতুন প্যাকেজ (সিলিন্ডারসহ)
                       </span>
-                      <span className={`size-4 rounded-full border flex items-center justify-center ${
+                      <span className={`size-3.5 rounded-full border flex items-center justify-center ${
                         orderType === "new" ? "border-emerald-600" : "border-slate-300"
                       }`}>
                         {orderType === "new" && <span className="size-2 rounded-full bg-emerald-600" />}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-500 leading-relaxed">
+                    <p className="text-[11px] text-slate-500 leading-relaxed">
                       খালি সিলিন্ডার না থাকলে সম্পূর্ণ নতুন সিলিন্ডার বডি ও গ্যাস সংযোগ পাবেন।
                     </p>
-                    <div className="mt-3 text-base font-extrabold text-slate-900">
-                      ৳{selectedBrand.newPrice.toLocaleString()}
+                    <div className="mt-2 text-sm font-extrabold text-slate-900">
+                      ৳{sizePricing.newPrice.toLocaleString()}
                     </div>
                   </div>
 
                 </div>
               </div>
 
-              {/* Step 3: Order Confirmation & Total Price */}
-              <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              {/* Step 4: Action & Summary */}
+              <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <span className="text-xs text-slate-500 font-medium block">
-                    নির্বাচিত: <strong className="text-slate-900">{selectedBrand.fullName}</strong> ({orderType === "refill" ? "১২ কেজি রিফিল" : "নতুন সিলিন্ডার সংযোগ"})
+                    নির্বাচিত: <strong className="text-slate-900">{selectedBrand.fullName}</strong> ({selectedSize === "12kg" ? "১২ কেজি" : "৩৫ কেজি"} • {orderType === "refill" ? "রিফিল" : "নতুন সিলিন্ডার"})
                   </span>
                   <div className="text-2xl font-extrabold text-slate-900 mt-0.5">
                     মোট: ৳{currentPrice.toLocaleString()}
@@ -256,25 +249,12 @@ export function GasBookingSection({ onDirectGasOrder }: GasBookingSectionProps) 
 
                 <Button
                   size="lg"
-                  onClick={handleOrder}
-                  className={`h-11 px-6 font-bold text-sm transition-all duration-150 cursor-pointer shadow-xs ${
-                    orderedSuccess
-                      ? "bg-slate-900 text-white hover:bg-slate-900"
-                      : "bg-emerald-600 hover:bg-emerald-700 text-white"
-                  }`}
+                  onClick={handleLaunchModal}
+                  className="h-11 px-6 font-bold text-sm bg-orange-600 hover:bg-orange-700 text-white transition-all duration-150 cursor-pointer shadow-xs flex items-center gap-2"
                 >
-                  {orderedSuccess ? (
-                    <>
-                      <CheckCircle2 className="size-4 text-emerald-400" />
-                      <span>গ্যাস ডেলিভারি অর্ডার নিশ্চিত হয়েছে!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Flame className="size-4" />
-                      <span>গ্যাস ডেলিভারি নিশ্চিত করুন</span>
-                      <ArrowRight className="size-4" />
-                    </>
-                  )}
+                  <Flame className="size-4" />
+                  <span>গ্যাস এক্সপ্রেস ডেলিভারি অর্ডার</span>
+                  <ArrowRight className="size-4" />
                 </Button>
               </div>
 

@@ -6,20 +6,21 @@ import { Search, ChevronRight, ArrowLeft } from "lucide-react";
 import { Navbar } from "@/components/navbar/Navbar";
 import { MobileBottomNav } from "@/components/navbar/MobileBottomNav";
 import { Footer } from "@/components/landing/Footer";
-import { BAZAR_ITEMS, BazarItem } from "@/lib/data/products";
+import { BAZAR_ITEMS, BazarItem, BazarCategory } from "@/lib/data/products";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductDetailsModal } from "@/components/product/ProductDetailsModal";
+import { useCart } from "@/components/cart/CartContext";
 
 export default function BazarCatalogPage() {
+  const { addItem, decrementItem, items } = useCart();
   const [searchQuery, setSearchQuery] = React.useState("");
-  const [selectedCategory, setSelectedCategory] = React.useState<
-    "all" | "vegetables" | "fish_meat" | "staples"
-  >("all");
-  const [cartCount, setCartCount] = React.useState(3);
-  const [cartTotal, setCartTotal] = React.useState("৳১,৪৭৫");
-  const [itemCounts, setItemCounts] = React.useState<Record<string, number>>({});
+  const [selectedCategory, setSelectedCategory] = React.useState<BazarCategory>("all");
   const [selectedDetailItem, setSelectedDetailItem] = React.useState<BazarItem | null>(null);
   const [toastMessage, setToastMessage] = React.useState<string | null>(null);
+
+  const getItemCount = (id: string) => {
+    return items.find((i) => i.id === id)?.quantity || 0;
+  };
 
   const filteredItems = BAZAR_ITEMS.filter((item) => {
     const matchesCategory =
@@ -33,29 +34,13 @@ export default function BazarCatalogPage() {
   });
 
   const handleAdd = (item: BazarItem) => {
-    const current = itemCounts[item.id] || 0;
-    const next = current + 1;
-    setItemCounts((prev) => ({ ...prev, [item.id]: next }));
-    setCartCount((prev) => prev + 1);
-    setCartTotal((prev) => {
-      const currentVal = parseInt(prev.replace(/[^\d]/g, ""), 10) || 0;
-      return `৳${(currentVal + item.price).toLocaleString("bn-BD")}`;
-    });
+    addItem(item, "grocery");
     setToastMessage(`"${item.bengaliName}" কার্টে যোগ করা হয়েছে।`);
     setTimeout(() => setToastMessage(null), 2500);
   };
 
   const handleDecrement = (item: BazarItem) => {
-    const current = itemCounts[item.id] || 0;
-    if (current <= 1) {
-      setItemCounts((prev) => {
-        const copy = { ...prev };
-        delete copy[item.id];
-        return copy;
-      });
-    } else {
-      setItemCounts((prev) => ({ ...prev, [item.id]: current - 1 }));
-    }
+    decrementItem(item.id);
   };
 
   return (
@@ -69,7 +54,7 @@ export default function BazarCatalogPage() {
       )}
 
       {/* Universal Navbar */}
-      <Navbar cartCount={cartCount} cartTotal={cartTotal} />
+      <Navbar />
 
       <main className="flex-1 pb-16 md:pb-12">
         {/* Breadcrumb & Header Banner */}
@@ -153,6 +138,28 @@ export default function BazarCatalogPage() {
                 >
                   চাল, ডাল ও তেল
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategory("spices")}
+                  className={`px-3 py-1.5 rounded-sm text-xs font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer ${
+                    selectedCategory === "spices"
+                      ? "bg-emerald-600 text-white shadow-xs"
+                      : "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                  }`}
+                >
+                  মসলা ও রেডি-মিক্স
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategory("beverages")}
+                  className={`px-3 py-1.5 rounded-sm text-xs font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer ${
+                    selectedCategory === "beverages"
+                      ? "bg-emerald-600 text-white shadow-xs"
+                      : "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                  }`}
+                >
+                  চা, দুধ ও পুষ্টি
+                </button>
               </div>
 
               {/* Basic In-Page Search Filter */}
@@ -195,7 +202,7 @@ export default function BazarCatalogPage() {
                   key={item.id}
                   product={item}
                   productType="grocery"
-                  count={itemCounts[item.id] || 0}
+                  count={getItemCount(item.id)}
                   onAdd={() => handleAdd(item)}
                   onDecrement={() => handleDecrement(item)}
                   onOpenDetails={() => setSelectedDetailItem(item)}
@@ -212,13 +219,13 @@ export default function BazarCatalogPage() {
         onClose={() => setSelectedDetailItem(null)}
         product={selectedDetailItem}
         productType="grocery"
-        count={selectedDetailItem ? itemCounts[selectedDetailItem.id] || 0 : 0}
+        count={selectedDetailItem ? getItemCount(selectedDetailItem.id) : 0}
         onAdd={() => selectedDetailItem && handleAdd(selectedDetailItem)}
         onDecrement={() => selectedDetailItem && handleDecrement(selectedDetailItem)}
       />
 
       <Footer />
-      <MobileBottomNav activeTab="bazar" cartCount={cartCount} />
+      <MobileBottomNav activeTab="bazar" />
     </div>
   );
 }

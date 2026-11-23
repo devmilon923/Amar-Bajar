@@ -10,17 +10,18 @@ import { PHARMACY_ITEMS, PharmacyItem } from "@/lib/data/products";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductDetailsModal } from "@/components/product/ProductDetailsModal";
+import { useCart } from "@/components/cart/CartContext";
 
 export default function PharmacyCatalogPage() {
+  const { addItem, decrementItem, items, openPrescriptionModal } = useCart();
   const [searchQuery, setSearchQuery] = React.useState("");
   const [filterType, setFilterType] = React.useState<"all" | "otc" | "prescription">("all");
-  const [cartCount, setCartCount] = React.useState(3);
-  const [cartTotal, setCartTotal] = React.useState("৳১,৪৭৫");
-  const [itemCounts, setItemCounts] = React.useState<Record<string, number>>({});
   const [selectedDetailItem, setSelectedDetailItem] = React.useState<PharmacyItem | null>(null);
   const [toastMessage, setToastMessage] = React.useState<string | null>(null);
-  const [prescriptionUploaded, setPrescriptionUploaded] = React.useState(false);
-  const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+  const getItemCount = (id: string) => {
+    return items.find((i) => i.id === id)?.quantity || 0;
+  };
 
   const filteredItems = PHARMACY_ITEMS.filter((item) => {
     const matchesFilter =
@@ -41,41 +42,13 @@ export default function PharmacyCatalogPage() {
   });
 
   const handleAdd = (item: PharmacyItem) => {
-    const current = itemCounts[item.id] || 0;
-    const next = current + 1;
-    setItemCounts((prev) => ({ ...prev, [item.id]: next }));
-    setCartCount((prev) => prev + 1);
-    setCartTotal((prev) => {
-      const currentVal = parseInt(prev.replace(/[^\d]/g, ""), 10) || 0;
-      return `৳${(currentVal + item.price).toLocaleString("bn-BD")}`;
-    });
+    addItem(item, "medicine");
     setToastMessage(`"${item.name}" কার্টে যোগ করা হয়েছে।`);
     setTimeout(() => setToastMessage(null), 2500);
   };
 
   const handleDecrement = (item: PharmacyItem) => {
-    const current = itemCounts[item.id] || 0;
-    if (current <= 1) {
-      setItemCounts((prev) => {
-        const copy = { ...prev };
-        delete copy[item.id];
-        return copy;
-      });
-    } else {
-      setItemCounts((prev) => ({ ...prev, [item.id]: current - 1 }));
-    }
-  };
-
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setPrescriptionUploaded(true);
-      setToastMessage(`প্রেসক্রিপশন আপলোড সফল: ${file.name}। ফার্মাসিস্ট শীঘ্রই যাচাই করবে।`);
-      setTimeout(() => {
-        setPrescriptionUploaded(false);
-        setToastMessage(null);
-      }, 3500);
-    }
+    decrementItem(item.id);
   };
 
   return (
@@ -89,7 +62,7 @@ export default function PharmacyCatalogPage() {
       )}
 
       {/* Universal Navbar */}
-      <Navbar cartCount={cartCount} cartTotal={cartTotal} />
+      <Navbar />
 
       <main className="flex-1 pb-16 md:pb-12">
         {/* Breadcrumb & Header Banner */}
@@ -142,29 +115,14 @@ export default function PharmacyCatalogPage() {
               </div>
 
               <div className="shrink-0 w-full sm:w-auto">
-                <input
-                  type="file"
-                  ref={fileInputRef}
-                  onChange={handleFileUpload}
-                  accept="image/*,.pdf"
-                  className="hidden"
-                />
                 <Button
                   size="sm"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="w-full sm:w-auto bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs h-8 px-3.5 cursor-pointer shadow-2xs transition-colors duration-150"
+                  type="button"
+                  onClick={() => openPrescriptionModal()}
+                  className="w-full sm:w-auto bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs h-8.5 px-4 cursor-pointer shadow-2xs transition-colors duration-150 inline-flex items-center gap-1.5"
                 >
-                  {prescriptionUploaded ? (
-                    <>
-                      <Check className="size-3.5 text-white" />
-                      <span>প্রেসক্রিপশন আপলোড হয়েছে</span>
-                    </>
-                  ) : (
-                    <>
-                      <FileText className="size-3.5" />
-                      <span>প্রেসক্রিপশন আপলোড করুন</span>
-                    </>
-                  )}
+                  <FileText className="size-3.5" />
+                  <span>Order via Prescription (প্রেসক্রিপশন দিয়ে অর্ডার)</span>
                 </Button>
               </div>
             </div>
@@ -252,7 +210,7 @@ export default function PharmacyCatalogPage() {
                   key={item.id}
                   product={item}
                   productType="medicine"
-                  count={itemCounts[item.id] || 0}
+                  count={getItemCount(item.id)}
                   onAdd={() => handleAdd(item)}
                   onDecrement={() => handleDecrement(item)}
                   onOpenDetails={() => setSelectedDetailItem(item)}
@@ -269,13 +227,13 @@ export default function PharmacyCatalogPage() {
         onClose={() => setSelectedDetailItem(null)}
         product={selectedDetailItem}
         productType="medicine"
-        count={selectedDetailItem ? itemCounts[selectedDetailItem.id] || 0 : 0}
+        count={selectedDetailItem ? getItemCount(selectedDetailItem.id) : 0}
         onAdd={() => selectedDetailItem && handleAdd(selectedDetailItem)}
         onDecrement={() => selectedDetailItem && handleDecrement(selectedDetailItem)}
       />
 
       <Footer />
-      <MobileBottomNav activeTab="pharmacy" cartCount={cartCount} />
+      <MobileBottomNav activeTab="pharmacy" />
     </div>
   );
 }
