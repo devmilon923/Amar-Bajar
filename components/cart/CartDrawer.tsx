@@ -71,7 +71,9 @@ export function CartDrawer() {
     setPrescriptionFile("prescribed_rx_sample.jpg");
   };
 
-  const canProceedToCheckout = items.length > 0 && !hasMissingPrescriptions;
+  const hasFreshItemsBlockedByNight = simulatedTime === "post8pm" && hasFreshItems;
+  const canProceedToCheckout =
+    items.length > 0 && !hasMissingPrescriptions && !hasFreshItemsBlockedByNight;
 
   // Determine standard delivery slot text based on time guardrail
   const standardSlotText =
@@ -130,7 +132,7 @@ export function CartDrawer() {
                 </div>
                 <h3 className="text-sm font-bold text-slate-900">আপনার ব্যাগটি এখন খালি</h3>
                 <p className="text-xs text-slate-500 mt-1 max-w-xs mx-auto">
-                  প্রতিদিনের কাঁচাবাজার, নিত্যপণ্য ও প্রয়োজনীয় ওষুধ একই ব্যাগে অর্ডার করতে ব্রাউজ করুন।
+                  প্রতিদিনের কাঁচাবাজার, নিত্যপণ্য ও প্রয়োজনীয় ওষুধ অর্ডার করতে ব্রাউজ করুন।
                 </p>
                 <div className="mt-5 flex flex-col sm:flex-row gap-2 justify-center">
                   <button
@@ -155,8 +157,8 @@ export function CartDrawer() {
                 <div className="p-3 rounded-sm bg-emerald-50/70 border border-emerald-200/80 flex items-start gap-2.5 text-xs text-slate-700">
                   <CheckCircle2 className="size-4 text-emerald-600 shrink-0 mt-0.5" />
                   <div className="leading-relaxed">
-                    <strong className="text-emerald-900 font-bold">একক কম্বাইন্ড ডেলিভারি: </strong>
-                    কাঁচাবাজার ও ওষুধ একই ব্যাগে ১টি ডেলিভারি ফিতেই একসাথে পৌঁছে দেওয়া হবে।
+                    <strong className="text-emerald-900 font-bold">নিরাপদ ডেলিভারি গ্যারান্টি: </strong>
+                    পণ্যভেদে আড়ত ও নিজস্ব গোডাউন স্টক থেকে নির্ধারিত সময়ে ডেলিভারি নিশ্চিত করা হয়।
                   </div>
                 </div>
 
@@ -342,7 +344,18 @@ export function CartDrawer() {
                   </button>
                 </div>
 
-  
+                {/* Night Cutoff Guardrail Warning */}
+                {hasFreshItemsBlockedByNight && (
+                  <div className="p-3 rounded-sm bg-red-50 border border-red-300 text-xs text-red-950 flex items-start gap-2.5">
+                    <AlertTriangle className="size-4 text-red-600 shrink-0 mt-0.5" />
+                    <div>
+                      <strong className="block font-bold text-red-900">রাত ৮টার পর তাজা কাঁচাবাজারের আড়ত বন্ধ:</strong>
+                      <span className="leading-relaxed text-[11px] block mt-0.5">
+                        আড়ত বন্ধ থাকায় তাজা শাকসবজি বা তাজা মাছ-মাংসের ডেলিভারি স্থগিত। অনুগ্রহ করে তাজা পণ্যগুলো রিমুভ করুন। রাত ৮টার পর শুধুমাত্র নিজস্ব স্টকে থাকা শুকনো বাজার (চাল, ডাল, তেল), মসলা, ফ্রোজেন পণ্য, গ্যাস ও ওষুধ এক্সপ্রেস ডেলিভারি হবে।
+                      </span>
+                    </div>
+                  </div>
+                )}
 
                 {/* 4. DELIVERY OPTION SELECTION (Section 3.ক.2) */}
                 <div className="space-y-2.5 pt-2">
@@ -470,15 +483,24 @@ export function CartDrawer() {
                 disabled={!canProceedToCheckout}
                 className={`w-full h-11 text-xs sm:text-sm font-bold rounded-sm shadow-xs transition-all duration-150 cursor-pointer flex items-center justify-center gap-2 ${
                   !canProceedToCheckout
-                    ? "bg-amber-600 hover:bg-amber-600 text-white opacity-90 cursor-not-allowed"
+                    ? hasFreshItemsBlockedByNight
+                      ? "bg-red-600 hover:bg-red-600 text-white opacity-95 cursor-not-allowed"
+                      : "bg-amber-600 hover:bg-amber-600 text-white opacity-90 cursor-not-allowed"
                     : "bg-emerald-600 hover:bg-emerald-700 text-white"
                 }`}
               >
                 {!canProceedToCheckout ? (
-                  <>
-                    <AlertTriangle className="size-4" />
-                    <span>প্রেসক্রিপশন আপলোড করুন (বাধ্যতামূলক)</span>
-                  </>
+                  hasFreshItemsBlockedByNight ? (
+                    <>
+                      <AlertTriangle className="size-4" />
+                      <span>তাজা পণ্য সরান (রাত ৮টার পর আড়ত বন্ধ)</span>
+                    </>
+                  ) : (
+                    <>
+                      <AlertTriangle className="size-4" />
+                      <span>প্রেসক্রিপশন আপলোড করুন (বাধ্যতামূলক)</span>
+                    </>
+                  )
                 ) : (
                   <>
                     <span>অর্ডার কনফার্মেশনে এগিয়ে যান</span>

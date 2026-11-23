@@ -1,7 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { BazarItem, PharmacyItem, BAZAR_ITEMS, PHARMACY_ITEMS } from "@/lib/data/products";
+import {
+  BazarItem,
+  PharmacyItem,
+  GroceryProduct,
+  BAZAR_ITEMS,
+  PHARMACY_ITEMS,
+  ALL_GROCERY_PRODUCTS,
+  GAS_BRANDS,
+} from "@/lib/data/products";
 
 export interface CartItem {
   id: string;
@@ -13,10 +21,22 @@ export interface CartItem {
   image: string;
   quantity: number;
   productType: "grocery" | "medicine";
+  productKind?: "fresh" | "frozen";
+  category?: string;
   isFresh?: boolean;
   isFrozen?: boolean;
   prescriptionRequired?: boolean;
   prescriptionFile?: string | null;
+}
+
+export interface GasCartItem {
+  brandId: string;
+  brandName: string;
+  fullName: string;
+  size: "12kg" | "35kg";
+  type: "refill" | "new";
+  price: number;
+  image: string;
 }
 
 export type DeliveryType = "standard" | "express";
@@ -34,16 +54,37 @@ interface CartContextType {
   closeCart: () => void;
   openCheckout: () => void;
   closeCheckout: () => void;
-  addItem: (product: BazarItem | PharmacyItem, productType: "grocery" | "medicine") => void;
+  addItem: (
+    product: CartItem | BazarItem | PharmacyItem | GroceryProduct,
+    productType?: "grocery" | "medicine",
+  ) => void;
+  addGenericProduct: (
+    product: CartItem | GroceryProduct | BazarItem | PharmacyItem,
+  ) => void;
   decrementItem: (id: string) => void;
   removeItem: (id: string) => void;
   clearCart: () => void;
+  clearFreshItems: () => void;
+  clearFrozenItems: () => void;
   setItemPrescription: (id: string, fileName: string | null) => void;
   hasMissingPrescriptions: boolean;
   prescriptionFile: string | null;
   setPrescriptionFile: (fileName: string | null) => void;
   hasPrescriptionRequiredItems: boolean;
   hasFreshItems: boolean;
+  hasFrozenItems: boolean;
+  freshItems: CartItem[];
+  frozenItems: CartItem[];
+  freshSubtotal: number;
+  frozenSubtotal: number;
+  gasItem: GasCartItem | null;
+  addGasItem: (
+    brandId: string,
+    size: "12kg" | "35kg",
+    type: "refill" | "new",
+  ) => void;
+  removeGasItem: () => void;
+  hasGasItem: boolean;
   deliveryType: DeliveryType;
   setDeliveryType: (type: DeliveryType) => void;
   simulatedTime: SimulatedTimeOfDay;
@@ -53,7 +94,11 @@ interface CartContextType {
   openPrescriptionModal: () => void;
   closePrescriptionModal: () => void;
   isGasModalOpen: boolean;
-  openGasModal: (brandId?: string, size?: "12kg" | "35kg", type?: "refill" | "new") => void;
+  openGasModal: (
+    brandId?: string,
+    size?: "12kg" | "35kg",
+    type?: "refill" | "new",
+  ) => void;
   closeGasModal: () => void;
   gasParams: {
     brandId: string;
@@ -129,7 +174,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = React.useState<CartItem[]>(INITIAL_DEMO_ITEMS);
   const [isCartOpen, setIsCartOpen] = React.useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = React.useState(false);
-  const [isPrescriptionModalOpen, setIsPrescriptionModalOpen] = React.useState(false);
+  const [isPrescriptionModalOpen, setIsPrescriptionModalOpen] =
+    React.useState(false);
   const [isGasModalOpen, setIsGasModalOpen] = React.useState(false);
   const [gasParams, setGasParams] = React.useState<{
     brandId: string;
@@ -140,32 +186,106 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     size: "12kg",
     type: "refill",
   });
-  const [prescriptionFile, setPrescriptionFile] = React.useState<string | null>("rx_prescription_demo.jpg");
-  const [deliveryType, setDeliveryType] = React.useState<DeliveryType>("express");
-  const [simulatedTime, setSimulatedTime] = React.useState<SimulatedTimeOfDay>("day");
-  const [lastPlacedOrder, setLastPlacedOrder] = React.useState<any | null>(null);
+  const [prescriptionFile, setPrescriptionFile] = React.useState<string | null>(
+    "rx_prescription_demo.jpg",
+  );
+  const [deliveryType, setDeliveryType] =
+    React.useState<DeliveryType>("express");
+  const [simulatedTime, setSimulatedTime] =
+    React.useState<SimulatedTimeOfDay>("day");
+  const [lastPlacedOrder, setLastPlacedOrder] = React.useState<any | null>(
+    null,
+  );
+
+  // Standalone Gas item in Cart/Bag
+  const [gasItem, setGasItem] = React.useState<GasCartItem | null>({
+    brandId: "bashundhara",
+    brandName: "বসুন্ধরা",
+    fullName: "বসুন্ধরা এলপি গ্যাস",
+    size: "12kg",
+    type: "refill",
+    price: 1450,
+    image: "/products/gas-bashundhara.svg",
+  });
+
+  const addGasItem = (
+    brandId: string,
+    size: "12kg" | "35kg",
+    type: "refill" | "new",
+  ) => {
+    const brand = GAS_BRANDS.find((b) => b.id === brandId) || GAS_BRANDS[0];
+    const sizePricing = brand.sizes[size];
+    const price =
+      type === "refill" ? sizePricing.refillPrice : sizePricing.newPrice;
+    setGasItem({
+      brandId: brand.id,
+      brandName: brand.name,
+      fullName: brand.fullName,
+      size,
+      type,
+      price,
+      image: brand.image,
+    });
+  };
+
+  const removeGasItem = () => {
+    setGasItem(null);
+  };
+
+  // Grouped Grocery Products: Fresh vs Frozen/Warehouse
+  const freshItems = React.useMemo(() => {
+    return items.filter(
+      (item) => item.isFresh === true || item.productKind === "fresh",
+    );
+  }, [items]);
+
+  const frozenItems = React.useMemo(() => {
+    return items.filter(
+      (item) => !item.isFresh && item.productKind !== "fresh",
+    );
+  }, [items]);
+
+  const freshSubtotal = React.useMemo(() => {
+    return freshItems.reduce(
+      (sum, item) => sum + item.price * item.quantity,
+      0,
+    );
+  }, [freshItems]);
+
+  const frozenSubtotal = React.useMemo(() => {
+    return frozenItems.reduce(
+      (sum, item) => sum + item.price * item.quantity,
+      0,
+    );
+  }, [frozenItems]);
+
+  const hasFreshItems = freshItems.length > 0;
+  const hasFrozenItems = frozenItems.length > 0;
+  const hasGasItem = gasItem !== null;
 
   // Derived properties
   const cartCount = React.useMemo(() => {
-    return items.reduce((sum, item) => sum + item.quantity, 0);
-  }, [items]);
+    return (
+      items.reduce((sum, item) => sum + item.quantity, 0) + (gasItem ? 1 : 0)
+    );
+  }, [items, gasItem]);
 
   const cartSubtotal = React.useMemo(() => {
     return items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   }, [items]);
 
   const hasPrescriptionRequiredItems = React.useMemo(() => {
-    return items.some((item) => item.productType === "medicine");
+    return items.some(
+      (item) => item.productType === "medicine" || item.prescriptionRequired,
+    );
   }, [items]);
 
   const hasMissingPrescriptions = React.useMemo(() => {
     return items.some(
-      (item) => (item.productType === "medicine" || item.prescriptionRequired) && !item.prescriptionFile
+      (item) =>
+        (item.productType === "medicine" || item.prescriptionRequired) &&
+        !item.prescriptionFile,
     );
-  }, [items]);
-
-  const hasFreshItems = React.useMemo(() => {
-    return items.some((item) => item.isFresh === true);
   }, [items]);
 
   // Automatic delivery enforcement rule: If cart contains Fresh items, force Express delivery
@@ -192,7 +312,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const openGasModal = (
     brandId?: string,
     size?: "12kg" | "35kg",
-    type?: "refill" | "new"
+    type?: "refill" | "new",
   ) => {
     if (brandId || size || type) {
       setGasParams((prev) => ({
@@ -205,34 +325,56 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   };
   const closeGasModal = () => setIsGasModalOpen(false);
 
-  const addItem = (product: BazarItem | PharmacyItem, productType: "grocery" | "medicine") => {
-    const isMed = productType === "medicine";
-    const med = isMed ? (product as PharmacyItem) : null;
-    const groc = !isMed ? (product as BazarItem) : null;
+  const addItem = (
+    product: CartItem | BazarItem | PharmacyItem | GroceryProduct,
+    productType?: "grocery" | "medicine",
+  ) => {
+    const isMed =
+      productType === "medicine" ||
+      (product as any).category === "Medicine & Healthcare" ||
+      !!(product as any).prescriptionRequired;
+    const isFresh =
+      (product as any).productType === "fresh" ||
+      (product as any).isFresh === true;
+    const isFrozen =
+      (product as any).productType === "frozen" ||
+      (product as any).isFrozen === true;
+    const isRxReq =
+      (product as any).OTC === true ||
+      (product as any).prescriptionRequired === true;
 
     setItems((prev) => {
       const existing = prev.find((i) => i.id === product.id);
       if (existing) {
         return prev.map((i) =>
-          i.id === product.id ? { ...i, quantity: i.quantity + 1 } : i
+          i.id === product.id ? { ...i, quantity: i.quantity + 1 } : i,
         );
       }
       const newItem: CartItem = {
         id: product.id,
         name: product.name,
-        bengaliName: isMed ? med?.name || product.name : groc?.bengaliName || product.name,
+        bengaliName:
+          (product as any).bengaliName || (product as any).name || product.name,
         unit: product.unit,
-        price: product.price,
-        originalPrice: product.originalPrice,
+        price: (product as any).salePrice || product.price,
+        originalPrice: (product as any).regularPrice || product.originalPrice,
         image: product.image,
         quantity: 1,
-        productType,
-        isFresh: groc?.isFresh,
-        isFrozen: groc?.isFrozen,
-        prescriptionRequired: isMed ? med?.prescriptionRequired : false,
+        productType: isMed ? "medicine" : "grocery",
+        productKind: isFresh ? "fresh" : "frozen",
+        category: (product as any).category,
+        isFresh,
+        isFrozen,
+        prescriptionRequired: isRxReq,
       };
       return [...prev, newItem];
     });
+  };
+
+  const addGenericProduct = (
+    product: CartItem | GroceryProduct | BazarItem | PharmacyItem,
+  ) => {
+    addItem(product);
   };
 
   const decrementItem = (id: string) => {
@@ -243,7 +385,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         return prev.filter((i) => i.id !== id);
       }
       return prev.map((i) =>
-        i.id === id ? { ...i, quantity: i.quantity - 1 } : i
+        i.id === id ? { ...i, quantity: i.quantity - 1 } : i,
       );
     });
   };
@@ -256,11 +398,23 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setItems([]);
   };
 
+  const clearFreshItems = () => {
+    setItems((prev) =>
+      prev.filter((i) => !i.isFresh && i.productKind !== "fresh"),
+    );
+  };
+
+  const clearFrozenItems = () => {
+    setItems((prev) =>
+      prev.filter((i) => i.isFresh === true || i.productKind === "fresh"),
+    );
+  };
+
   const setItemPrescription = (id: string, fileName: string | null) => {
     setItems((prev) =>
       prev.map((item) =>
-        item.id === id ? { ...item, prescriptionFile: fileName } : item
-      )
+        item.id === id ? { ...item, prescriptionFile: fileName } : item,
+      ),
     );
   };
 
@@ -279,15 +433,27 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         openCheckout,
         closeCheckout,
         addItem,
+        addGenericProduct,
         decrementItem,
         removeItem,
         clearCart,
+        clearFreshItems,
+        clearFrozenItems,
         setItemPrescription,
         hasMissingPrescriptions,
         prescriptionFile,
         setPrescriptionFile,
         hasPrescriptionRequiredItems,
         hasFreshItems,
+        hasFrozenItems,
+        freshItems,
+        frozenItems,
+        freshSubtotal,
+        frozenSubtotal,
+        gasItem,
+        addGasItem,
+        removeGasItem,
+        hasGasItem,
         deliveryType,
         setDeliveryType,
         simulatedTime,

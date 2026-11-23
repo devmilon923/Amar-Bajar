@@ -84,7 +84,7 @@ export default function PharmacyCatalogPage() {
                   জরুরি ওষুধ ও ডিজিটাল ফার্মেসি ক্যাটালগ
                 </h1>
                 <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-xl leading-relaxed">
-                  ১০০% আসল প্রেসক্রিপশন মেডিসিন ও হেলথকেয়ার পণ্য — গ্রোসারির সাথে একই ব্যাগে ৩০ মিনিটে ডেলিভারি।
+                  ১০০% আসল প্রেসক্রিপশন মেডিসিন ও হেলথকেয়ার পণ্য — রেজিস্টার্ড ফার্মাসিস্টের ভেরিফিকেশনে ৩০ মিনিটে নিরাপদ ডেলিভারি।
                 </p>
               </div>
 
@@ -133,7 +133,7 @@ export default function PharmacyCatalogPage() {
         <div className="border-b border-slate-100 bg-white py-4 sticky top-16 z-30 shadow-2xs">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-              {/* Filter Pills */}
+              {/* Schema Filter Pills */}
               <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0 scrollbar-none">
                 <button
                   type="button"
@@ -144,7 +144,7 @@ export default function PharmacyCatalogPage() {
                       : "bg-slate-100 hover:bg-slate-200 text-slate-700"
                   }`}
                 >
-                  সকল ওষুধ ({PHARMACY_ITEMS.length})
+                  Medicine & Healthcare (সকল ওষুধ - {PHARMACY_ITEMS.length})
                 </button>
                 <button
                   type="button"
@@ -155,7 +155,7 @@ export default function PharmacyCatalogPage() {
                       : "bg-slate-100 hover:bg-slate-200 text-slate-700"
                   }`}
                 >
-                  OTC (প্রেসক্রিপশন ছাড়া)
+                  OTC: false (প্রেসক্রিপশন ছাড়া)
                 </button>
                 <button
                   type="button"
@@ -166,7 +166,7 @@ export default function PharmacyCatalogPage() {
                       : "bg-slate-100 hover:bg-slate-200 text-slate-700"
                   }`}
                 >
-                  প্রেসক্রিপশন আবশ্যক
+                  OTC: true (Rx প্রেসক্রিপশন আবশ্যক)
                 </button>
               </div>
 

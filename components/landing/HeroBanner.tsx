@@ -3,7 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, ArrowRight, Flame, FileText, Clock, CheckCircle2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, ArrowRight, Flame, FileText, Clock, CheckCircle2, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/components/cart/CartContext";
 
@@ -71,7 +71,7 @@ const SLIDES: HeroSlide[] = [
     badge: "জরুরি ওষুধ ও ফার্মেসি",
     title: "১০০% আসল জরুরি ওষুধ",
     highlightText: "ফার্মাসিস্ট ভেরিফাইড",
-    description: "প্রেসক্রিপশনের ছবি আপলোড করুন অথবা প্রয়োজনীয় ওষুধ খুঁজুন — গ্রোসারির সাথেই একই ব্যাগে ডেলিভারি।",
+    description: "প্রেসক্রিপশনের ছবি আপলোড করুন অথবা প্রয়োজনীয় ওষুধ খুঁজুন — ফার্মাসিস্ট ভেরিফাইড এক্সপ্রেস ডেলিভারি।",
     ctaText: "ওষুধ অর্ডার করুন",
     ctaHref: "/pharmacy",
     image: "/hero/medicine.svg",
@@ -199,8 +199,8 @@ export function HeroBanner() {
                         </p>
                       </div>
 
-                      {/* Primary CTA Button */}
-                      <div className="mt-2.5 sm:mt-5">
+                      {/* Primary CTA Buttons (Slide link + Direct Shop Now / Cart) */}
+                      <div className="mt-2.5 sm:mt-5 flex items-center gap-2 flex-wrap">
                         <Link href={s.ctaHref} tabIndex={isActive ? 0 : -1}>
                           <Button
                             size="sm"
@@ -209,6 +209,18 @@ export function HeroBanner() {
                           >
                             <span>{s.ctaText}</span>
                             <ArrowRight className="size-3.5 sm:size-4" />
+                          </Button>
+                        </Link>
+
+                        <Link href="/cart" tabIndex={isActive ? 0 : -1}>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            tabIndex={isActive ? 0 : -1}
+                            className="h-7.5 sm:h-10 px-3 sm:px-4 font-bold text-xs sm:text-sm border-slate-300 bg-white/95 hover:bg-white text-slate-800 hover:text-emerald-700 shadow-2xs cursor-pointer inline-flex items-center gap-1.5 transition-all"
+                          >
+                            <ShoppingBag className="size-3.5 sm:size-4 text-emerald-600" />
+                            <span>Shop Now (ব্যাগ সাজান)</span>
                           </Button>
                         </Link>
                       </div>

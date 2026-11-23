@@ -38,11 +38,18 @@ export function MobileBottomNav({
   const routeTab: TabId = React.useMemo(() => {
     if (pathname.includes("/bazar")) return "bazar";
     if (pathname.includes("/pharmacy")) return "pharmacy";
+    if (pathname.includes("/gas")) return "gas";
+    if (pathname.includes("/cart")) return "cart";
     return activeTab;
   }, [pathname, activeTab]);
 
   // For specific sub-routes, route always takes precedence; otherwise eventTab or routeTab
-  const isSubRoute = pathname !== "/" && (pathname.includes("/bazar") || pathname.includes("/pharmacy"));
+  const isSubRoute =
+    pathname !== "/" &&
+    (pathname.includes("/bazar") ||
+      pathname.includes("/pharmacy") ||
+      pathname.includes("/gas") ||
+      pathname.includes("/cart"));
   const currentTab = isSubRoute ? routeTab : (eventTab ?? routeTab);
 
   // Listen to hash changes and custom navigation events across the app
@@ -103,7 +110,7 @@ export function MobileBottomNav({
     {
       id: "gas" as TabId,
       label: "গ্যাস",
-      href: "/#gas",
+      href: "/gas",
       IconOutline: RiFireLine,
       IconFilled: RiFireFill,
       badgeColor: "bg-orange-600",
@@ -111,7 +118,7 @@ export function MobileBottomNav({
     {
       id: "cart" as TabId,
       label: "কার্ট ব্যাগ",
-      href: "#cart",
+      href: "/cart",
       IconOutline: RiShoppingBag3Line,
       IconFilled: RiShoppingBag3Fill,
       badge: effectiveCount,
@@ -129,61 +136,12 @@ export function MobileBottomNav({
           const isActive = currentTab === tab.id;
           const Icon = isActive ? tab.IconFilled : tab.IconOutline;
 
-          if (tab.id === "cart") {
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => openCart()}
-                className="group relative flex flex-col items-center justify-center min-w-[54px] min-h-[44px] py-1 transition-colors duration-150 ease-out select-none cursor-pointer"
-              >
-                {/* Active Indicator Bar */}
-                {isActive && (
-                  <span className="absolute top-0 h-0.5 w-7 rounded-full bg-emerald-600 transition-all duration-150 ease-out" />
-                )}
-
-                {/* Icon Container */}
-                <div className="relative flex items-center justify-center">
-                  <Icon
-                    className={`size-[22px] transition-colors duration-150 ease-out ${
-                      isActive
-                        ? "text-emerald-600 scale-105"
-                        : "text-slate-500 group-hover:text-slate-800"
-                    }`}
-                  />
-
-                  {/* Numeric Badge */}
-                  {typeof tab.badge === "number" && tab.badge > 0 && (
-                    <span
-                      className={`absolute -top-1.5 -right-2 flex h-4 min-w-[16px] items-center justify-center rounded-full ${
-                        tab.badgeColor || "bg-emerald-600"
-                      } px-1 text-[10px] font-bold text-white shadow-xs`}
-                    >
-                      {tab.badge > 99 ? "99+" : tab.badge}
-                    </span>
-                  )}
-                </div>
-
-                {/* Micro-Label */}
-                <span
-                  className={`mt-1 text-[10px] font-semibold tracking-tight transition-colors duration-150 ease-out ${
-                    isActive
-                      ? "text-emerald-600"
-                      : "text-slate-500 group-hover:text-slate-800"
-                  }`}
-                >
-                  {tab.label}
-                </span>
-              </button>
-            );
-          }
-
           return (
             <Link
               key={tab.id}
               href={tab.href}
               onClick={() => handleTabClick(tab.id)}
-              className="group relative flex flex-col items-center justify-center min-w-[54px] min-h-[44px] py-1 transition-colors duration-150 ease-out select-none"
+              className="group relative flex flex-col items-center justify-center min-w-[54px] min-h-[44px] py-1 transition-colors duration-150 ease-out select-none cursor-pointer"
             >
               {/* Active Indicator Bar */}
               {isActive && (

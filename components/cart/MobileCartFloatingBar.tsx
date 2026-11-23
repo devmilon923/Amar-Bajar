@@ -1,29 +1,24 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ShoppingBag, ArrowRight } from "lucide-react";
 import { useCart } from "./CartContext";
 
 export function MobileCartFloatingBar() {
-  const { cartCount, cartTotal, isCartOpen, isCheckoutOpen, openCart } = useCart();
+  const pathname = usePathname();
+  const { cartCount, cartTotal, isCartOpen, isCheckoutOpen } = useCart();
 
-  if (cartCount === 0 || isCartOpen || isCheckoutOpen) return null;
+  if (cartCount === 0 || isCartOpen || isCheckoutOpen || pathname === "/cart") return null;
 
   return (
     <aside
       aria-label="শপিং ব্যাগ ফ্লোটিং বার"
       className="fixed bottom-20 left-3 right-3 z-30 md:hidden animate-in slide-in-from-bottom-3 duration-150"
     >
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={openCart}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            openCart();
-          }
-        }}
+      <Link
+        href="/cart"
         className="w-full h-12 bg-slate-900/95 hover:bg-slate-900 text-white rounded-sm px-4 flex items-center justify-between shadow-xl border border-slate-700/60 backdrop-blur-md cursor-pointer select-none transition-all active:scale-[0.99]"
       >
         <div className="flex items-center gap-2.5">
@@ -32,7 +27,7 @@ export function MobileCartFloatingBar() {
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-xs font-bold text-white">
-              {cartCount}টি পণ্য
+              {cartCount}টি আইটেম
             </span>
             <span className="text-xs text-slate-400">•</span>
             <span className="text-sm font-extrabold text-emerald-400">
@@ -45,7 +40,7 @@ export function MobileCartFloatingBar() {
           <span>ব্যাগ দেখুন</span>
           <ArrowRight className="size-3.5" />
         </div>
-      </div>
+      </Link>
     </aside>
   );
 }

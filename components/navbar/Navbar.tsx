@@ -33,8 +33,8 @@ const SEARCH_SUGGESTIONS = [
   { category: "ফার্মেসি", label: "Napa Extra Tablet (নাপা)", link: "/pharmacy", icon: "💊" },
   { category: "ফার্মেসি", label: "Seclo 20mg Capsule (গ্যাস্ট্রিক)", link: "/pharmacy", icon: "💊" },
   { category: "ফার্মেসি", label: "SMC ORSaline-N (ওরস্যালাইন)", link: "/pharmacy", icon: "💧" },
-  { category: "এলপি গ্যাস", label: "বসুন্ধরা ১২ কেজি সিলিন্ডার রিফিল", link: "/#gas", icon: "🔥" },
-  { category: "এলপি গ্যাস", label: "ওমেরা ১২ কেজি সিলিন্ডার রিফিল", link: "/#gas", icon: "🔥" },
+  { category: "এলপি গ্যাস", label: "বসুন্ধরা ১২ কেজি সিলিন্ডার রিফিল", link: "/gas", icon: "🔥" },
+  { category: "এলপি গ্যাস", label: "ওমেরা ১২ কেজি সিলিন্ডার রিফিল", link: "/gas", icon: "🔥" },
 ];
 
 export function Navbar({
@@ -178,7 +178,7 @@ export function Navbar({
 
           {/* LP Gas Quick Express Link */}
           <Link
-            href="/#gas"
+            href="/gas"
             className="flex items-center gap-1.5 h-10 px-3 rounded-sm border border-orange-200/80 bg-orange-50/50 hover:bg-orange-100/70 text-orange-800 transition-colors duration-150 text-xs font-semibold"
             title="গ্যাস সিলিন্ডার সরাসরি রিফিল"
           >
@@ -190,9 +190,8 @@ export function Navbar({
           </Link>
 
           {/* Combined Cart Bag (Grocery + Medicine) */}
-          <button
-            type="button"
-            onClick={openCart}
+          <Link
+            href="/cart"
             className="flex items-center gap-2.5 h-10 px-3.5 rounded-sm border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/30 transition-colors duration-150 group cursor-pointer"
             title="আপনার শপিং ব্যাগ দেখুন"
           >
@@ -210,7 +209,7 @@ export function Navbar({
                 {effectiveTotal}
               </span>
             </div>
-          </button>
+          </Link>
 
           {/* User Sign In */}
           <Link href="/#account">
@@ -233,9 +232,8 @@ export function Navbar({
           </button>
 
           {/* Mobile Cart Bag Button */}
-          <button
-            type="button"
-            onClick={openCart}
+          <Link
+            href="/cart"
             className="relative flex items-center justify-center size-9 rounded-sm border border-slate-200/90 bg-slate-50/80 hover:bg-slate-100 text-slate-700 transition-colors duration-150 cursor-pointer shadow-2xs"
             title="শপিং ব্যাগ"
             aria-label="শপিং ব্যাগ"
@@ -246,7 +244,7 @@ export function Navbar({
                 {effectiveCount}
               </span>
             )}
-          </button>
+          </Link>
 
           {/* Customer Support Icon Button */}
           <button
@@ -294,7 +292,7 @@ export function Navbar({
             </Link>
 
             <Link
-              href="/#gas"
+              href="/gas"
               className="flex items-center gap-1.5 text-slate-700 hover:text-orange-700 transition-colors duration-150 py-1"
             >
               <Flame className="size-3.5 text-orange-600" />
@@ -376,7 +374,7 @@ export function Navbar({
               ওষুধ
             </Link>
             <Link
-              href="/#gas"
+              href="/gas"
               onClick={() => {
                 setMobileSearchOpen(false);
                 if (typeof window !== "undefined") {

@@ -6,40 +6,53 @@ import { Search, ChevronRight, ArrowLeft } from "lucide-react";
 import { Navbar } from "@/components/navbar/Navbar";
 import { MobileBottomNav } from "@/components/navbar/MobileBottomNav";
 import { Footer } from "@/components/landing/Footer";
-import { BAZAR_ITEMS, BazarItem, BazarCategory } from "@/lib/data/products";
+import {
+  ALL_GROCERY_PRODUCTS,
+  GroceryProduct,
+  ProductCategory,
+} from "@/lib/data/products";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductDetailsModal } from "@/components/product/ProductDetailsModal";
 import { useCart } from "@/components/cart/CartContext";
 
 export default function BazarCatalogPage() {
-  const { addItem, decrementItem, items } = useCart();
+  const { addItem, decrementItem, items, simulatedTime } = useCart();
   const [searchQuery, setSearchQuery] = React.useState("");
-  const [selectedCategory, setSelectedCategory] = React.useState<BazarCategory>("all");
-  const [selectedDetailItem, setSelectedDetailItem] = React.useState<BazarItem | null>(null);
+  const [selectedCategory, setSelectedCategory] = React.useState<
+    ProductCategory | "all"
+  >("all");
+  const [specialFilter, setSpecialFilter] = React.useState<
+    "all" | "fresh" | "frozen"
+  >("all");
+  const [selectedDetailItem, setSelectedDetailItem] =
+    React.useState<GroceryProduct | null>(null);
   const [toastMessage, setToastMessage] = React.useState<string | null>(null);
 
   const getItemCount = (id: string) => {
     return items.find((i) => i.id === id)?.quantity || 0;
   };
 
-  const filteredItems = BAZAR_ITEMS.filter((item) => {
+  const filteredItems = ALL_GROCERY_PRODUCTS.filter((item) => {
     const matchesCategory =
       selectedCategory === "all" ? true : item.category === selectedCategory;
+    const matchesSpecial =
+      specialFilter === "all" ? true : item.productType === specialFilter;
     const matchesSearch =
       searchQuery.trim() === ""
         ? true
-        : item.bengaliName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          item.name.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
+        : item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          (item.bengaliName &&
+            item.bengaliName.toLowerCase().includes(searchQuery.toLowerCase()));
+    return matchesCategory && matchesSpecial && matchesSearch;
   });
 
-  const handleAdd = (item: BazarItem) => {
-    addItem(item, "grocery");
-    setToastMessage(`"${item.bengaliName}" কার্টে যোগ করা হয়েছে।`);
+  const handleAdd = (item: GroceryProduct) => {
+    addItem(item);
+    setToastMessage(`"${item.bengaliName || item.name}" কার্টে যোগ করা হয়েছে।`);
     setTimeout(() => setToastMessage(null), 2500);
   };
 
-  const handleDecrement = (item: BazarItem) => {
+  const handleDecrement = (item: GroceryProduct) => {
     decrementItem(item.id);
   };
 
@@ -62,12 +75,17 @@ export default function BazarCatalogPage() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             {/* Breadcrumb */}
             <nav className="flex items-center gap-1.5 text-xs text-slate-500 mb-3">
-              <Link href="/" className="hover:text-emerald-700 transition-colors flex items-center gap-1">
+              <Link
+                href="/"
+                className="hover:text-emerald-700 transition-colors flex items-center gap-1"
+              >
                 <ArrowLeft className="size-3" />
                 <span>হোমপেজ</span>
               </Link>
               <ChevronRight className="size-3 text-slate-400" />
-              <span className="text-slate-900 font-semibold">কাঁচাবাজার ও নিত্যপণ্য</span>
+              <span className="text-slate-900 font-semibold">
+                কাঁচাবাজার ও নিত্যপণ্য
+              </span>
             </nav>
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -76,23 +94,61 @@ export default function BazarCatalogPage() {
                   কাঁচাবাজার ও নিত্যপ্রয়োজনীয় পণ্যের তালিকা
                 </h1>
                 <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-xl leading-relaxed">
-                  প্রতিদিনের তাজা শাকসবজি, ডিম, মাছ, মাংস ও চাল-ডাল — আড়ত ও খামার থেকে বাছাইকৃত ১০০% খাঁটি পণ্য ৩০ মিনিটে ডেলিভারি।
+                  প্রতিদিনের তাজা শাকসবজি, ডিম, মাছ, মাংস ও চাল-ডাল — আড়ত ও
+                  খামার থেকে বাছাইকৃত ১০০% খাঁটি পণ্য ৩০ মিনিটে ডেলিভারি।
                 </p>
               </div>
 
               <div className="text-xs text-slate-600 bg-white border border-slate-200 px-3 py-2 rounded-sm shrink-0 shadow-2xs self-start sm:self-auto">
                 <span className="text-slate-400">ডেলিভারি সময়: </span>
-                <strong className="text-emerald-700">৩০-৪৫ মিনিট</strong>
+                <strong className="text-emerald-700">
+                  {simulatedTime === "post8pm"
+                    ? "Express ৩০-৪৫ মিনিট (নিজস্ব স্টক)"
+                    : simulatedTime === "post3pm"
+                      ? "Express ৩০-৪৫ মিনিট / Standard আগামীকাল"
+                      : "৩০-৪৫ মিনিট"}
+                </strong>
               </div>
             </div>
           </div>
         </div>
 
+        {/* Night Cutoff Guardrail Alert Banner */}
+        {simulatedTime === "post8pm" && (
+          <div className="bg-amber-500/10 border-b border-amber-300/80 px-4 py-3">
+            <div className="mx-auto max-w-7xl px-0 sm:px-6 lg:px-8 flex items-start sm:items-center gap-3">
+              <div className="size-8 rounded-full bg-amber-100 border border-amber-300 text-amber-800 flex items-center justify-center shrink-0 mt-0.5 sm:mt-0 font-bold">
+                🌙
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-bold text-amber-950">
+                    রাত ৮টার কাঁচাবাজার আড়ত কাটঅফ কার্যকর:
+                  </span>
+                  <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-xs bg-red-100 text-red-800 border border-red-200">
+                    তাজা কাঁচাবাজার বন্ধ
+                  </span>
+                  <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-xs bg-emerald-100 text-emerald-800 border border-emerald-200">
+                    নিজস্ব স্টক ও ফ্রোজেন উন্মুক্ত
+                  </span>
+                </div>
+                <p className="text-[11px] text-amber-900 mt-0.5 leading-relaxed">
+                  রাত ৮টার পর স্থানীয় কাঁচা আড়ত বন্ধ থাকায় তাজা শাকসবজি ও তাজা
+                  মাছ-মাংসের অর্ডার নেওয়া বন্ধ রয়েছে (কাল সকাল ৮টায় উন্মুক্ত
+                  হবে)। নিজস্ব গোডাউনে থাকা শুকনো পণ্য (চাল, ডাল, তেল), মসলা,
+                  ফ্রোজেন চিকেন/মাছ এবং এলপি গ্যাস ও ওষুধ এক্সপ্রেস ডেলিভারিতে
+                  অর্ডার করতে পারবেন।
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Basic Search & Category Filter Section */}
         <div className="border-b border-slate-100 bg-white py-4 sticky top-16 z-30 shadow-2xs">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-              {/* Category Filter Pills */}
+              {/* Exact Schema Category Filter Pills */}
               <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0 scrollbar-none">
                 <button
                   type="button"
@@ -103,62 +159,67 @@ export default function BazarCatalogPage() {
                       : "bg-slate-100 hover:bg-slate-200 text-slate-700"
                   }`}
                 >
-                  সকল পণ্য ({BAZAR_ITEMS.length})
+                  All ({ALL_GROCERY_PRODUCTS.length})
                 </button>
+
                 <button
                   type="button"
-                  onClick={() => setSelectedCategory("vegetables")}
+                  onClick={() => setSelectedCategory("Grocery & Staples")}
                   className={`px-3 py-1.5 rounded-sm text-xs font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer ${
-                    selectedCategory === "vegetables"
+                    selectedCategory === "Grocery & Staples"
                       ? "bg-emerald-600 text-white shadow-xs"
                       : "bg-slate-100 hover:bg-slate-200 text-slate-700"
                   }`}
                 >
-                  শাকসবজি ও ডিম
+                  Grocery & Staples (নিত্যপণ্য)
                 </button>
+
                 <button
                   type="button"
-                  onClick={() => setSelectedCategory("fish_meat")}
+                  onClick={() => setSelectedCategory("Meat & Fish")}
                   className={`px-3 py-1.5 rounded-sm text-xs font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer ${
-                    selectedCategory === "fish_meat"
+                    selectedCategory === "Meat & Fish"
                       ? "bg-emerald-600 text-white shadow-xs"
                       : "bg-slate-100 hover:bg-slate-200 text-slate-700"
                   }`}
                 >
-                  মাছ ও মাংস
+                  Meat & Fish (মাছ ও মাংস)
                 </button>
+
                 <button
                   type="button"
-                  onClick={() => setSelectedCategory("staples")}
+                  onClick={() => setSelectedCategory("Spices & Masala")}
                   className={`px-3 py-1.5 rounded-sm text-xs font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer ${
-                    selectedCategory === "staples"
+                    selectedCategory === "Spices & Masala"
                       ? "bg-emerald-600 text-white shadow-xs"
                       : "bg-slate-100 hover:bg-slate-200 text-slate-700"
                   }`}
                 >
-                  চাল, ডাল ও তেল
+                  Spices & Masala (মসলা)
                 </button>
+
                 <button
                   type="button"
-                  onClick={() => setSelectedCategory("spices")}
+                  onClick={() => setSelectedCategory("Beverages & Nutrition")}
                   className={`px-3 py-1.5 rounded-sm text-xs font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer ${
-                    selectedCategory === "spices"
+                    selectedCategory === "Beverages & Nutrition"
                       ? "bg-emerald-600 text-white shadow-xs"
                       : "bg-slate-100 hover:bg-slate-200 text-slate-700"
                   }`}
                 >
-                  মসলা ও রেডি-মিক্স
+                  Beverages & Nutrition (পানীয়)
                 </button>
+
                 <button
                   type="button"
-                  onClick={() => setSelectedCategory("beverages")}
+                  onClick={() => setSelectedCategory("Medicine & Healthcare")}
                   className={`px-3 py-1.5 rounded-sm text-xs font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer ${
-                    selectedCategory === "beverages"
+                    selectedCategory === "Medicine & Healthcare"
                       ? "bg-emerald-600 text-white shadow-xs"
                       : "bg-slate-100 hover:bg-slate-200 text-slate-700"
                   }`}
                 >
-                  চা, দুধ ও পুষ্টি
+                  Medicine & Healthcare (ওষুধ)
                 </button>
               </div>
 
@@ -169,10 +230,58 @@ export default function BazarCatalogPage() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="এই তালিকায় খুঁজুন..."
+                  placeholder="name বা বিবরণ লিখে খুঁজুন..."
                   className="w-full h-9 pl-9 pr-3 rounded-sm border border-slate-200 bg-slate-50/70 text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 transition-colors"
                 />
               </div>
+            </div>
+
+            {/* Secondary Guardrail Sub-filter (fresh vs frozen enum) */}
+            <div className="flex items-center gap-2 pt-2.5 mt-2.5 border-t border-slate-100 text-xs overflow-x-auto scrollbar-none">
+              <span className="text-[11px] font-bold text-slate-500 shrink-0">
+                productType:
+              </span>
+              <button
+                type="button"
+                onClick={() => setSpecialFilter("all")}
+                className={`px-2.5 py-1 rounded-sm text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  specialFilter === "all"
+                    ? "bg-slate-800 text-white shadow-xs"
+                    : "bg-slate-100 hover:bg-slate-200 text-slate-600"
+                }`}
+              >
+                সব ধরন (All)
+              </button>
+              <button
+                type="button"
+                onClick={() => setSpecialFilter("fresh")}
+                className={`px-2.5 py-1 rounded-sm text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1 ${
+                  specialFilter === "fresh"
+                    ? "bg-emerald-600 text-white shadow-xs"
+                    : "bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/60"
+                }`}
+              >
+                <span>🥬 fresh (আড়তের তাজা পণ্য)</span>
+                {simulatedTime === "post8pm" && (
+                  <span className="text-[9px] bg-red-600 text-white px-1 py-0.2 rounded-xs">
+                    আড়ত বন্ধ
+                  </span>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => setSpecialFilter("frozen")}
+                className={`px-2.5 py-1 rounded-sm text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1 ${
+                  specialFilter === "frozen"
+                    ? "bg-sky-600 text-white shadow-xs"
+                    : "bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200/60"
+                }`}
+              >
+                <span>❄️ frozen (গোডাউন ও ফ্রোজেন)</span>
+                <span className="text-[9px] bg-emerald-600 text-white px-1 py-0.2 rounded-xs">
+                  স্টক উন্মুক্ত
+                </span>
+              </button>
             </div>
           </div>
         </div>
@@ -182,8 +291,12 @@ export default function BazarCatalogPage() {
           {filteredItems.length === 0 ? (
             <div className="text-center py-16 bg-slate-50 rounded-sm border border-slate-200/80">
               <span className="text-3xl block mb-2">🔍</span>
-              <h3 className="text-sm font-bold text-slate-900">কোনো পণ্য খুঁজে পাওয়া যায়নি</h3>
-              <p className="text-xs text-slate-500 mt-1">অন্য কোনো নাম লিখে অনুসন্ধান করুন বা ফিল্টার পরিবর্তন করুন।</p>
+              <h3 className="text-sm font-bold text-slate-900">
+                কোনো পণ্য খুঁজে পাওয়া যায়নি
+              </h3>
+              <p className="text-xs text-slate-500 mt-1">
+                অন্য কোনো নাম লিখে অনুসন্ধান করুন বা ফিল্টার পরিবর্তন করুন।
+              </p>
               <button
                 type="button"
                 onClick={() => {
@@ -221,7 +334,9 @@ export default function BazarCatalogPage() {
         productType="grocery"
         count={selectedDetailItem ? getItemCount(selectedDetailItem.id) : 0}
         onAdd={() => selectedDetailItem && handleAdd(selectedDetailItem)}
-        onDecrement={() => selectedDetailItem && handleDecrement(selectedDetailItem)}
+        onDecrement={() =>
+          selectedDetailItem && handleDecrement(selectedDetailItem)
+        }
       />
 
       <Footer />
@@ -229,4 +344,3 @@ export default function BazarCatalogPage() {
     </div>
   );
 }
-

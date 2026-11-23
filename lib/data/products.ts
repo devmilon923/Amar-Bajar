@@ -1,3 +1,46 @@
+// ==========================================
+// 1. EXACT PSEUDO-SCHEMA FOR ALL GROCERY PRODUCTS
+// ==========================================
+export type ProductCategory =
+  | "Grocery & Staples"
+  | "Spices & Masala"
+  | "Beverages & Nutrition"
+  | "Meat & Fish"
+  | "Medicine & Healthcare";
+
+export type ProductUnit = "kg" | "g" | "pis";
+export type ProductType = "fresh" | "frozen";
+
+export interface GroceryProduct {
+  id: string;
+  name: string;
+  category: ProductCategory;
+  unit: ProductUnit;
+  salePrice: number;
+  regularPrice: number;
+  productType: ProductType; // "fresh" = আড়ত থেকে তাজা সংগ্রহ | "frozen" = ওয়্যারহাউস/ফ্রোজেন/শুকনো স্টক
+  inStock: boolean;
+  image: string;
+  description: string;
+  OTC?: boolean; // true mean required prescription otherwise false
+  // UI Helper fields for existing components
+  bengaliName?: string;
+  price?: number; // alias for salePrice
+  originalPrice?: number; // alias for regularPrice
+  isFresh?: boolean; // true when productType === "fresh"
+  isFrozen?: boolean; // true when productType === "frozen"
+  generic?: string;
+  strength?: string;
+  manufacturer?: string;
+  packSize?: string;
+  prescriptionRequired?: boolean; // alias for OTC
+  origin?: string;
+  badge?: string;
+  deliveryEligible?: ("standard" | "express")[];
+  isCombo?: boolean;
+  isMonthlySack?: boolean;
+}
+
 export type BazarCategory =
   | "all"
   | "vegetables"
@@ -199,7 +242,8 @@ export const BAZAR_ITEMS: BazarItem[] = [
     isFresh: true,
     isCombo: true,
     deliveryEligible: ["express"],
-    description: "গ্রাম্য পরিবারের পুরো সপ্তাহের তাজা শাকসবজি সওদা — আলু ৩ কেজি, দেশি পেঁয়াজ ১ কেজি, রসুন ২৫০ গ্রাম, আদা ২৫০ গ্রাম, কাঁচামরিচ ২৫০ গ্রাম ও ৪টি কাগজি লেবু।",
+    description:
+      "গ্রাম্য পরিবারের পুরো সপ্তাহের তাজা শাকসবজি সওদা — আলু ৩ কেজি, দেশি পেঁয়াজ ১ কেজি, রসুন ২৫০ গ্রাম, আদা ২৫০ গ্রাম, কাঁচামরিচ ২৫০ গ্রাম ও ৪টি কাগজি লেবু।",
     origin: "সরাসরি পাইকারি আড়ত থেকে বাছাইকৃত",
   },
   {
@@ -214,7 +258,8 @@ export const BAZAR_ITEMS: BazarItem[] = [
     category: "vegetables",
     isFresh: true,
     deliveryEligible: ["express", "standard"],
-    description: "বগুড়ার সেরা বালু মাটির নতুন লাল গোল আলু। চামড়া পাতলা ও রান্নায় দ্রুত সিদ্ধ হয়।",
+    description:
+      "বগুড়ার সেরা বালু মাটির নতুন লাল গোল আলু। চামড়া পাতলা ও রান্নায় দ্রুত সিদ্ধ হয়।",
     origin: "বগুড়া কৃষিজোন",
   },
   {
@@ -229,7 +274,8 @@ export const BAZAR_ITEMS: BazarItem[] = [
     category: "vegetables",
     isFresh: true,
     deliveryEligible: ["express", "standard"],
-    description: "পাবনা ও ফরিদপুরের সেরা ঝাল ও খাঁটি দেশি লাল পেঁয়াজ। পচা বা নরম ছাড়া বাছাইকৃত।",
+    description:
+      "পাবনা ও ফরিদপুরের সেরা ঝাল ও খাঁটি দেশি লাল পেঁয়াজ। পচা বা নরম ছাড়া বাছাইকৃত।",
     origin: "ফরিদপুর ও পাবনা",
   },
   {
@@ -244,7 +290,8 @@ export const BAZAR_ITEMS: BazarItem[] = [
     category: "vegetables",
     isFresh: true,
     deliveryEligible: ["express", "standard"],
-    description: "প্রতিদিন সকালের তাজা সংগৃহীত লাল ডিম। অক্ষত ও কড়া খাঁটি খোসা নিশ্চিত।",
+    description:
+      "প্রতিদিন সকালের তাজা সংগৃহীত লাল ডিম। অক্ষত ও কড়া খাঁটি খোসা নিশ্চিত।",
     origin: "চুক্তিভিত্তিক আধুনিক পোল্ট্রি খামার",
   },
   {
@@ -259,7 +306,8 @@ export const BAZAR_ITEMS: BazarItem[] = [
     category: "vegetables",
     isFresh: true,
     deliveryEligible: ["express"],
-    description: "ঝাল খাঁটি কাঁচা মরিচ এবং রসালো কাগজি লেবু। রান্নায় সতেজ সুবাস আনে।",
+    description:
+      "ঝাল খাঁটি কাঁচা মরিচ এবং রসালো কাগজি লেবু। রান্নায় সতেজ সুবাস আনে।",
     origin: "স্থানীয় খামারি",
   },
 
@@ -276,7 +324,8 @@ export const BAZAR_ITEMS: BazarItem[] = [
     category: "fish_meat",
     isFresh: true,
     deliveryEligible: ["express"],
-    description: "পদ্মা-মেঘনার তাজা নদীর রুই। সম্পূর্ণ পরিষ্কার করে আঁশ ও নাড়িভুঁড়ি ফেলে পিস করে পাঠানো হয়।",
+    description:
+      "পদ্মা-মেঘনার তাজা নদীর রুই। সম্পূর্ণ পরিষ্কার করে আঁশ ও নাড়িভুঁড়ি ফেলে পিস করে পাঠানো হয়।",
     origin: "নদীর তাজা জ্যান্ত মাছ",
   },
   {
@@ -291,7 +340,8 @@ export const BAZAR_ITEMS: BazarItem[] = [
     category: "fish_meat",
     isFresh: true,
     deliveryEligible: ["express"],
-    description: "১০০% ইসলামিক শরীয়াহ মোতাবেক হালাল জবেহকৃত ও গরম পানিতে পালক পরিষ্কার করা সতেজ মুরগি।",
+    description:
+      "১০০% ইসলামিক শরীয়াহ মোতাবেক হালাল জবেহকৃত ও গরম পানিতে পালক পরিষ্কার করা সতেজ মুরগি।",
     origin: "নিয়ন্ত্রিত পোল্ট্রি ফার্ম",
   },
   {
@@ -306,7 +356,8 @@ export const BAZAR_ITEMS: BazarItem[] = [
     category: "fish_meat",
     isFresh: true,
     deliveryEligible: ["express"],
-    description: "প্রতিদিন ভোরের খাঁটি দেশি ষাঁড়ের তাজা মাংস। চর্বি ও হাড়ের সুষম অনুপাতে প্রস্তুত।",
+    description:
+      "প্রতিদিন ভোরের খাঁটি দেশি ষাঁড়ের তাজা মাংস। চর্বি ও হাড়ের সুষম অনুপাতে প্রস্তুত।",
     origin: "বাছাইকৃত দেশি গরু",
   },
   {
@@ -321,7 +372,8 @@ export const BAZAR_ITEMS: BazarItem[] = [
     category: "fish_meat",
     isFrozen: true,
     deliveryEligible: ["standard", "express"],
-    description: "পরিষ্কার স্বাস্থ্যসম্মত রেডি-টু-ফ্রাই চিকেন নাগেটস। স্ট্যান্ডার্ড বিকেলে ডেলিভারি স্লটে সংরক্ষিত অবস্থায় পৌঁছানো সম্ভব।",
+    description:
+      "পরিষ্কার স্বাস্থ্যসম্মত রেডি-টু-ফ্রাই চিকেন নাগেটস। স্ট্যান্ডার্ড বিকেলে ডেলিভারি স্লটে সংরক্ষিত অবস্থায় পৌঁছানো সম্ভব।",
     origin: "কাজী ফার্মস লিমিটেড",
   },
   {
@@ -336,7 +388,8 @@ export const BAZAR_ITEMS: BazarItem[] = [
     category: "fish_meat",
     isFrozen: true,
     deliveryEligible: ["standard", "express"],
-    description: "বঙ্গোপসাগরের তাজা রূপচাঁদা ভ্যাকুয়াম ফ্রোজেন প্যাক। ধুয়ে সরাসরি রান্নার উপযোগী।",
+    description:
+      "বঙ্গোপসাগরের তাজা রূপচাঁদা ভ্যাকুয়াম ফ্রোজেন প্যাক। ধুয়ে সরাসরি রান্নার উপযোগী।",
     origin: "কক্সবাজার সি-ফুড প্রসেসিং",
   },
 
@@ -353,7 +406,8 @@ export const BAZAR_ITEMS: BazarItem[] = [
     category: "staples",
     isMonthlySack: true,
     deliveryEligible: ["standard", "express"],
-    description: "পরিবারের পুরো মাসের জন্য ঝরঝরে প্রিমিয়াম মিনিকেট চাল। অটো রাইস মিলের পলিশ ছাড়া পুষ্টিসমৃদ্ধ চাল।",
+    description:
+      "পরিবারের পুরো মাসের জন্য ঝরঝরে প্রিমিয়াম মিনিকেট চাল। অটো রাইস মিলের পলিশ ছাড়া পুষ্টিসমৃদ্ধ চাল।",
     origin: "দিনাজপুর অটো রাইস মিল",
   },
   {
@@ -383,7 +437,8 @@ export const BAZAR_ITEMS: BazarItem[] = [
     category: "staples",
     isMonthlySack: true,
     deliveryEligible: ["standard", "express"],
-    description: "ভিটামিন এ ও ডি সমৃদ্ধ বিশুদ্ধ পরিশোধিত রান্নার তেল। মাসিক বাজারের প্রধান উপাদান।",
+    description:
+      "ভিটামিন এ ও ডি সমৃদ্ধ বিশুদ্ধ পরিশোধিত রান্নার তেল। মাসিক বাজারের প্রধান উপাদান।",
     origin: "রূপচাঁদা (বাংলাদেশ এডিবল অয়েল)",
   },
   {
@@ -397,7 +452,8 @@ export const BAZAR_ITEMS: BazarItem[] = [
     badge: "বেস্ট সেলার",
     category: "staples",
     deliveryEligible: ["standard", "express"],
-    description: "রান্নায় দ্রুত গলে সুস্বাদু ও ঘন ডাল তৈরি হয়। বাছাইকৃত ১০০% ফ্রেশ ছোট দানা।",
+    description:
+      "রান্নায় দ্রুত গলে সুস্বাদু ও ঘন ডাল তৈরি হয়। বাছাইকৃত ১০০% ফ্রেশ ছোট দানা।",
     origin: "কুষ্টিয়া ও নাটোর",
   },
   {
@@ -412,7 +468,8 @@ export const BAZAR_ITEMS: BazarItem[] = [
     category: "staples",
     isMonthlySack: true,
     deliveryEligible: ["standard", "express"],
-    description: "ফাইবার ও খনিজ সমৃদ্ধ খাঁটি গমের আটা। নরম ও দীর্ঘক্ষণ নরম থাকা রুটির নিশ্চয়তা।",
+    description:
+      "ফাইবার ও খনিজ সমৃদ্ধ খাঁটি গমের আটা। নরম ও দীর্ঘক্ষণ নরম থাকা রুটির নিশ্চয়তা।",
     origin: "সিটি গ্রুপ",
   },
   {
@@ -426,7 +483,8 @@ export const BAZAR_ITEMS: BazarItem[] = [
     badge: "১০০% খাঁটি",
     category: "staples",
     deliveryEligible: ["standard", "express"],
-    description: "স্বচ্ছ দানাদার পরিশোধিত মিষ্টি চিনি। চা ও মিষ্টান্নের জন্য সেরা।",
+    description:
+      "স্বচ্ছ দানাদার পরিশোধিত মিষ্টি চিনি। চা ও মিষ্টান্নের জন্য সেরা।",
     origin: "মেঘনা গ্রুপ",
   },
   {
@@ -456,7 +514,8 @@ export const BAZAR_ITEMS: BazarItem[] = [
     badge: "১০০% খাঁটি",
     category: "spices",
     deliveryEligible: ["standard", "express"],
-    description: "প্রাকৃতিক কাঁচা হলুদ থেকে প্রক্রিয়াজাত। তরকারিতে নিখুঁত সোনালী বর্ণ ও সুবাস দেয়।",
+    description:
+      "প্রাকৃতিক কাঁচা হলুদ থেকে প্রক্রিয়াজাত। তরকারিতে নিখুঁত সোনালী বর্ণ ও সুবাস দেয়।",
     origin: "স্কয়ার ফুড অ্যান্ড বেভারেজ",
   },
   {
@@ -484,7 +543,8 @@ export const BAZAR_ITEMS: BazarItem[] = [
     badge: "রেডি মিক্স",
     category: "spices",
     deliveryEligible: ["standard", "express"],
-    description: "গরু ও খাসির মাংস রান্নার যাবতীয় মসলার নিখুঁত ব্যালেন্স। বাড়তি কোনো মসলা ছাড়াই সহজ রান্না।",
+    description:
+      "গরু ও খাসির মাংস রান্নার যাবতীয় মসলার নিখুঁত ব্যালেন্স। বাড়তি কোনো মসলা ছাড়াই সহজ রান্না।",
     origin: "স্কয়ার ফুড অ্যান্ড বেভারেজ",
   },
   {
@@ -498,7 +558,8 @@ export const BAZAR_ITEMS: BazarItem[] = [
     badge: "বাছাইকৃত গোটা",
     category: "spices",
     deliveryEligible: ["standard", "express"],
-    description: "সবুজ এলাচ, খাঁটি দারুচিনি, লবঙ্গ, গোলমরিচ ও তেজপাতার প্রিমিয়াম ফ্যামিলি প্যাক।",
+    description:
+      "সবুজ এলাচ, খাঁটি দারুচিনি, লবঙ্গ, গোলমরিচ ও তেজপাতার প্রিমিয়াম ফ্যামিলি প্যাক।",
     origin: "বাছাইকৃত আমদানি গ্রেড",
   },
 
@@ -514,7 +575,8 @@ export const BAZAR_ITEMS: BazarItem[] = [
     badge: "ফ্যামিলি প্যাক",
     category: "beverages",
     deliveryEligible: ["standard", "express"],
-    description: "সিলেটের বাগান থেকে বাছাইকৃত তাজা পাতা। কড়া লিকার ও মনমাতানো সতেজ সুবাস।",
+    description:
+      "সিলেটের বাগান থেকে বাছাইকৃত তাজা পাতা। কড়া লিকার ও মনমাতানো সতেজ সুবাস।",
     origin: "ইস্পাহানি টি লিমিটেড",
   },
   {
@@ -528,7 +590,8 @@ export const BAZAR_ITEMS: BazarItem[] = [
     badge: "পুষ্টি প্যাক",
     category: "beverages",
     deliveryEligible: ["standard", "express"],
-    description: "ইউরোপের প্রাকৃতিক খাঁটি গরুর দুধ থেকে প্রস্তুত ফ্যামিলি মিল্ক পাউডার। ক্যালসিয়াম ও ভিটামিনে সমৃদ্ধ।",
+    description:
+      "ইউরোপের প্রাকৃতিক খাঁটি গরুর দুধ থেকে প্রস্তুত ফ্যামিলি মিল্ক পাউডার। ক্যালসিয়াম ও ভিটামিনে সমৃদ্ধ।",
     origin: "আর্লা ফুডস",
   },
   {
@@ -542,7 +605,8 @@ export const BAZAR_ITEMS: BazarItem[] = [
     badge: "হেলথ ড্রিংক",
     category: "beverages",
     deliveryEligible: ["standard", "express"],
-    description: "বাচ্চা ও বড়দের রোগ প্রতিরোধ ক্ষমতা ও শক্তি বৃদ্ধির জন্য বৈজ্ঞানিকভাবে প্রমাণিত পুষ্টি পানীয়।",
+    description:
+      "বাচ্চা ও বড়দের রোগ প্রতিরোধ ক্ষমতা ও শক্তি বৃদ্ধির জন্য বৈজ্ঞানিকভাবে প্রমাণিত পুষ্টি পানীয়।",
     origin: "ইউনিলিভার বাংলাদেশ",
   },
 ];
@@ -562,7 +626,8 @@ export const PHARMACY_ITEMS: PharmacyItem[] = [
     image: "/products/napa.svg",
     prescriptionRequired: false,
     category: "otc",
-    useCases: "তীব্র জ্বর, মাথাব্যথা, মাইগ্রেন, দাঁতের ব্যথা ও ফ্লু উপসর্গে চিকিৎসকের নির্দেশনায় সেব্য।",
+    useCases:
+      "তীব্র জ্বর, মাথাব্যথা, মাইগ্রেন, দাঁতের ব্যথা ও ফ্লু উপসর্গে চিকিৎসকের নির্দেশনায় সেব্য।",
     storage: "আলো ও আর্দ্রতা থেকে দূরে, ৩০°C এর নিচে সংরক্ষণ করুন।",
   },
   {
@@ -578,7 +643,8 @@ export const PHARMACY_ITEMS: PharmacyItem[] = [
     image: "/products/seclo.svg",
     prescriptionRequired: false,
     category: "otc",
-    useCases: "গ্যাস্ট্রিক আলসার, এসিডিটি, বুকজ্বালা ও বুক ভার হয়ে থাকার সমস্যা নিরাময়ে কার্যকরী।",
+    useCases:
+      "গ্যাস্ট্রিক আলসার, এসিডিটি, বুকজ্বালা ও বুক ভার হয়ে থাকার সমস্যা নিরাময়ে কার্যকরী।",
     storage: "শুকনো ও শীতল স্থানে রাখুন। শিশুদের নাগালের বাইরে রাখুন।",
   },
   {
@@ -594,8 +660,10 @@ export const PHARMACY_ITEMS: PharmacyItem[] = [
     image: "/products/orsaline.svg",
     prescriptionRequired: false,
     category: "otc",
-    useCases: "ডায়রিয়া, বমি বা অতিরিক্ত গরমে পানিশূন্যতা ও লবণ ঘাটতি পূরণে তাৎক্ষণিক রিহাইড্রেশন স্যালাইন।",
-    storage: "শুকনো জায়গায় সংরক্ষণ করুন। প্রতি প্যাকেট ৫০০ মি.লি. ফুটানো পানিতে গুলুন।",
+    useCases:
+      "ডায়রিয়া, বমি বা অতিরিক্ত গরমে পানিশূন্যতা ও লবণ ঘাটতি পূরণে তাৎক্ষণিক রিহাইড্রেশন স্যালাইন।",
+    storage:
+      "শুকনো জায়গায় সংরক্ষণ করুন। প্রতি প্যাকেট ৫০০ মি.লি. ফুটানো পানিতে গুলুন।",
   },
   {
     id: "p4",
@@ -610,7 +678,8 @@ export const PHARMACY_ITEMS: PharmacyItem[] = [
     image: "/products/savlon.svg",
     prescriptionRequired: false,
     category: "first_aid",
-    useCases: "কাটা-ছেঁড়া, ছাল ওঠা ও ক্ষতস্থান জীবাণুমুক্ত করতে এবং প্রাথমিক প্রাথমিক চিকিৎসায় ব্যবহৃত জীবাণুনাশক।",
+    useCases:
+      "কাটা-ছেঁড়া, ছাল ওঠা ও ক্ষতস্থান জীবাণুমুক্ত করতে এবং প্রাথমিক প্রাথমিক চিকিৎসায় ব্যবহৃত জীবাণুনাশক।",
     storage: "সরাসরি সূর্যের আলো থেকে দূরে শীতল স্থানে সংরক্ষণ করুন।",
   },
   {
@@ -626,7 +695,8 @@ export const PHARMACY_ITEMS: PharmacyItem[] = [
     image: "/products/fexo.svg",
     prescriptionRequired: false,
     category: "otc",
-    useCases: "অ্যালার্জিক রাইনাইটিস, হাঁচি, সর্দি, চোখ দিয়ে পানি পড়া ও ত্বকের অ্যালার্জি চুলকানি প্রশমনে।",
+    useCases:
+      "অ্যালার্জিক রাইনাইটিস, হাঁচি, সর্দি, চোখ দিয়ে পানি পড়া ও ত্বকের অ্যালার্জি চুলকানি প্রশমনে।",
     storage: "৩০°C এর নিচে সংরক্ষণ করুন।",
   },
   {
@@ -642,7 +712,8 @@ export const PHARMACY_ITEMS: PharmacyItem[] = [
     image: "/products/ace.svg",
     prescriptionRequired: false,
     category: "otc",
-    useCases: "মাথাব্যথা, সর্দি-জ্বর, দাঁতের ব্যথা, কানের ব্যথা ও স্নায়ুবিক ব্যথায় দ্রুত ব্যথানাশক হিসেবে কার্যকর।",
+    useCases:
+      "মাথাব্যথা, সর্দি-জ্বর, দাঁতের ব্যথা, কানের ব্যথা ও স্নায়ুবিক ব্যথায় দ্রুত ব্যথানাশক হিসেবে কার্যকর।",
     storage: "আলো ও আর্দ্রতা থেকে সুরক্ষিত রাখুন।",
   },
   {
@@ -658,7 +729,8 @@ export const PHARMACY_ITEMS: PharmacyItem[] = [
     image: "/products/napa.svg",
     prescriptionRequired: false,
     category: "otc",
-    useCases: "সাধারণ জ্বর, শারীরিক দুর্বলতা, গলাব্যথা ও হালকা থেকে মাঝারি শারীরিক ব্যথা উপশমে।",
+    useCases:
+      "সাধারণ জ্বর, শারীরিক দুর্বলতা, গলাব্যথা ও হালকা থেকে মাঝারি শারীরিক ব্যথা উপশমে।",
     storage: "৩০°C এর নিচে শুকনো জায়গায় রাখুন।",
   },
   {
@@ -674,7 +746,8 @@ export const PHARMACY_ITEMS: PharmacyItem[] = [
     image: "/products/savlon.svg",
     prescriptionRequired: false,
     category: "first_aid",
-    useCases: "ঘরের মেঝে ও কাপড়চোপড় জীবাণুমুক্তকরণ এবং পারিবারিক প্রাথমিক চিকিৎসায় বহুল ব্যবহৃত অ্যান্টিসেপ্টিক লিকুইড।",
+    useCases:
+      "ঘরের মেঝে ও কাপড়চোপড় জীবাণুমুক্তকরণ এবং পারিবারিক প্রাথমিক চিকিৎসায় বহুল ব্যবহৃত অ্যান্টিসেপ্টিক লিকুইড।",
     storage: "শিশুদের নাগাল থেকে দূরে রাখুন। কেবল বাহ্যিক ব্যবহারের জন্য।",
   },
 
@@ -692,7 +765,8 @@ export const PHARMACY_ITEMS: PharmacyItem[] = [
     image: "/products/drise.svg",
     prescriptionRequired: true,
     category: "prescription",
-    useCases: "ভিটামিন ডি৩ ঘাটতি পূরণ, হাড় ও দাঁতের মজবুতি এবং রোগ প্রতিরোধ ক্ষমতা বৃদ্ধিতে নির্দেশিত।",
+    useCases:
+      "ভিটামিন ডি৩ ঘাটতি পূরণ, হাড় ও দাঁতের মজবুতি এবং রোগ প্রতিরোধ ক্ষমতা বৃদ্ধিতে নির্দেশিত।",
     storage: "২৫°C এর নিচে শুকনো ও আলো সুরক্ষিত স্থানে রাখুন।",
   },
   {
@@ -708,7 +782,8 @@ export const PHARMACY_ITEMS: PharmacyItem[] = [
     image: "/products/seclo.svg",
     prescriptionRequired: true,
     category: "prescription",
-    useCases: "তীব্র পেপটিক আলসার, অ্যাসিড রিফ্লাক্স ও দীর্ঘমেয়াদি গ্যাস্ট্রিকের চিকিৎসায় বিশেষজ্ঞ চিকিৎসকের প্রেসক্রিপশনে নির্দেশিত।",
+    useCases:
+      "তীব্র পেপটিক আলসার, অ্যাসিড রিফ্লাক্স ও দীর্ঘমেয়াদি গ্যাস্ট্রিকের চিকিৎসায় বিশেষজ্ঞ চিকিৎসকের প্রেসক্রিপশনে নির্দেশিত।",
     storage: "আর্দ্রতা থেকে দূরে শীতল স্থানে সংরক্ষণ করুন।",
   },
   {
@@ -724,7 +799,8 @@ export const PHARMACY_ITEMS: PharmacyItem[] = [
     image: "/products/seclo.svg",
     prescriptionRequired: true,
     category: "prescription",
-    useCases: "গ্যাস্ট্রোইসোফেজিয়াল রিফ্লাক্স ডিজিজ ও ক্রনিক গ্যাস্ট্রাইটিস নিরাময়ে চিকিৎসকের পরামর্শ অনুযায়ী সেব্য।",
+    useCases:
+      "গ্যাস্ট্রোইসোফেজিয়াল রিফ্লাক্স ডিজিজ ও ক্রনিক গ্যাস্ট্রাইটিস নিরাময়ে চিকিৎসকের পরামর্শ অনুযায়ী সেব্য।",
     storage: "৩০°C এর নিচে সংরক্ষণ করুন।",
   },
   {
@@ -740,7 +816,691 @@ export const PHARMACY_ITEMS: PharmacyItem[] = [
     image: "/products/drise.svg",
     prescriptionRequired: true,
     category: "prescription",
-    useCases: "রক্তে উচ্চ কোলেস্টেরল নিয়ন্ত্রণ ও হৃদরোগের ঝুঁকি কমাতে প্রেসক্রিপশন অনুযায়ী সেব্য।",
+    useCases:
+      "রক্তে উচ্চ কোলেস্টেরল নিয়ন্ত্রণ ও হৃদরোগের ঝুঁকি কমাতে প্রেসক্রিপশন অনুযায়ী সেব্য।",
     storage: "আলো ও আর্দ্রতা থেকে দূরে শীতল স্থানে রাখুন।",
+  },
+];
+
+// ==========================================
+// UNIFIED ALL GROCERY PRODUCTS TABLE (TABLE 1)
+// ==========================================
+export const ALL_GROCERY_PRODUCTS: GroceryProduct[] = [
+  // 1. Fresh Vegetables & Combos (fresh)
+  {
+    id: "b_combo1",
+    name: "Weekly Family Veggie Combo Pack",
+    bengaliName: "সাপ্তাহিক পারিবারিক সবজি কম্বো প্যাক",
+    category: "Grocery & Staples",
+    unit: "kg",
+    salePrice: 360,
+    regularPrice: 420,
+    productType: "fresh",
+    inStock: true,
+    image: "/products/combo.svg",
+    description:
+      "গ্রাম্য পরিবারের পুরো সপ্তাহের তাজা শাকসবজি সওদা — আলু ৩ কেজি, দেশি পেঁয়াজ ১ কেজি, রসুন ২৫০ গ্রাম, আদা ২৫০ গ্রাম, কাঁচামরিচ ২৫০ গ্রাম ও ৪টি কাগজি লেবু।",
+    badge: "সাপ্তাহিক কম্বো",
+    isFresh: true,
+    isCombo: true,
+    price: 360,
+    originalPrice: 420,
+    deliveryEligible: ["express"],
+  },
+  {
+    id: "b1",
+    name: "Fresh Red Potato",
+    bengaliName: "নতুন গোল আলু (লাল)",
+    category: "Grocery & Staples",
+    unit: "kg",
+    salePrice: 45,
+    regularPrice: 55,
+    productType: "fresh",
+    inStock: true,
+    image: "/products/potato.svg",
+    description:
+      "বগুড়ার সেরা বালু মাটির নতুন লাল গোল আলু। চামড়া পাতলা ও রান্নায় দ্রুত সিদ্ধ হয়।",
+    badge: "আজকের তাজা",
+    isFresh: true,
+    price: 45,
+    originalPrice: 55,
+    deliveryEligible: ["express", "standard"],
+  },
+  {
+    id: "b7",
+    name: "Deshi Red Onion",
+    bengaliName: "দেশি লাল পেঁয়াজ (বাছাইকৃত)",
+    category: "Grocery & Staples",
+    unit: "kg",
+    salePrice: 85,
+    regularPrice: 95,
+    productType: "fresh",
+    inStock: true,
+    image: "/products/onion.svg",
+    description:
+      "পাবনা ও ফরিদপুরের সেরা ঝাল ও খাঁটি দেশি লাল পেঁয়াজ। পচা বা নরম ছাড়া বাছাইকৃত।",
+    badge: "নতুন সওদা",
+    isFresh: true,
+    price: 85,
+    originalPrice: 95,
+    deliveryEligible: ["express", "standard"],
+  },
+  {
+    id: "b4",
+    name: "Farm Fresh Brown Eggs",
+    bengaliName: "ফার্মের তাজা লাল ডিম",
+    category: "Grocery & Staples",
+    unit: "pis",
+    salePrice: 145,
+    regularPrice: 160,
+    productType: "fresh",
+    inStock: true,
+    image: "/products/fish.svg",
+    description:
+      "প্রতিদিন সকালের তাজা সংগৃহীত লাল ডিম। অক্ষত ও কড়া খাঁটি খোসা নিশ্চিত।",
+    badge: "তাজা সংগ্রহ",
+    isFresh: true,
+    price: 145,
+    originalPrice: 160,
+    deliveryEligible: ["express", "standard"],
+  },
+  {
+    id: "b9",
+    name: "Green Chili & Fresh Lemon",
+    bengaliName: "তাজা কাঁচা মরিচ ও কাগজি লেবু",
+    category: "Grocery & Staples",
+    unit: "g",
+    salePrice: 50,
+    regularPrice: 60,
+    productType: "fresh",
+    inStock: true,
+    image: "/products/vegetables.svg",
+    description:
+      "ঝাল খাঁটি কাঁচা মরিচ এবং রসালো কাগজি লেবু। রান্নায় সতেজ সুবাস আনে।",
+    badge: "আজকের তাজা",
+    isFresh: true,
+    price: 50,
+    originalPrice: 60,
+    deliveryEligible: ["express"],
+  },
+
+  // 2. Meat & Fish (fresh vs frozen)
+  {
+    id: "b2",
+    name: "Fresh Rui Fish (Medium)",
+    bengaliName: "নদীর তাজা রুই মাছ (পরিষ্কার)",
+    category: "Meat & Fish",
+    unit: "kg",
+    salePrice: 380,
+    regularPrice: 420,
+    productType: "fresh",
+    inStock: true,
+    image: "/products/fish.svg",
+    description:
+      "পদ্মা-মেঘনার তাজা নদীর রুই। সম্পূর্ণ পরিষ্কার করে আঁশ ও নাড়িভুঁড়ি ফেলে পিস করে পাঠানো হয়।",
+    badge: "নদীর তাজা",
+    isFresh: true,
+    price: 380,
+    originalPrice: 420,
+    deliveryEligible: ["express"],
+  },
+  {
+    id: "b5",
+    name: "Farm Fresh Broiler Chicken",
+    bengaliName: "ফার্মের তাজা ব্রয়লার মুরগি (ড্রেসড)",
+    category: "Meat & Fish",
+    unit: "kg",
+    salePrice: 195,
+    regularPrice: 215,
+    productType: "fresh",
+    inStock: true,
+    image: "/products/chicken.svg",
+    description:
+      "১০০% ইসলামিক শরীয়াহ মোতাবেক হালাল জবেহকৃত ও গরম পানিতে পালক পরিষ্কার করা সতেজ মুরগি।",
+    badge: "হালাল জবেহ",
+    isFresh: true,
+    price: 195,
+    originalPrice: 215,
+    deliveryEligible: ["express"],
+  },
+  {
+    id: "b10",
+    name: "Fresh Halal Beef",
+    bengaliName: "প্রিমিয়াম তাজা গরুর মাংস (হাড়সহ)",
+    category: "Meat & Fish",
+    unit: "kg",
+    salePrice: 750,
+    regularPrice: 780,
+    productType: "fresh",
+    inStock: true,
+    image: "/products/beef.svg",
+    description:
+      "প্রতিদিন ভোরের খাঁটি দেশি ষাঁড়ের তাজা মাংস। চর্বি ও হাড়ের সুষম অনুপাতে প্রস্তুত।",
+    badge: "হালাল ১০০%",
+    isFresh: true,
+    price: 750,
+    originalPrice: 780,
+    deliveryEligible: ["express"],
+  },
+  {
+    id: "b12",
+    name: "Kazi Farms Frozen Chicken Strips",
+    bengaliName: "কাজী ফার্মস ফ্রোজেন চিকেন নাগেটস",
+    category: "Meat & Fish",
+    unit: "g",
+    salePrice: 320,
+    regularPrice: 350,
+    productType: "frozen",
+    inStock: true,
+    image: "/products/chicken.svg",
+    description:
+      "পরিষ্কার স্বাস্থ্যসম্মত রেডি-টু-ফ্রাই চিকেন নাগেটস। স্ট্যান্ডার্ড বিকেলে ডেলিভারি স্লটে সংরক্ষিত অবস্থায় পৌঁছানো সম্ভব।",
+    badge: "রেডি-টু-কুক",
+    isFrozen: true,
+    price: 320,
+    originalPrice: 350,
+    deliveryEligible: ["standard", "express"],
+  },
+  {
+    id: "b13",
+    name: "Golden Frozen Cleaned Rupchanda",
+    bengaliName: "ফ্রোজেন সামুদ্রিক রূপচাঁদা মাছ (পরিষ্কার)",
+    category: "Meat & Fish",
+    unit: "g",
+    salePrice: 540,
+    regularPrice: 590,
+    productType: "frozen",
+    inStock: true,
+    image: "/products/fish.svg",
+    description:
+      "বঙ্গোপসাগরের তাজা রূপচাঁদা ভ্যাকুয়াম ফ্রোজেন প্যাক। ধুয়ে সরাসরি রান্নার উপযোগী।",
+    badge: "ফ্রোজেন প্যাক",
+    isFrozen: true,
+    price: 540,
+    originalPrice: 590,
+    deliveryEligible: ["standard", "express"],
+  },
+
+  // 3. Grocery & Staples (frozen / dry)
+  {
+    id: "b14",
+    name: "Premium Miniket Rice (Monthly Sack)",
+    bengaliName: "মিনিকেট চাল প্রিমিয়াম (মাসিক বস্তা)",
+    category: "Grocery & Staples",
+    unit: "kg",
+    salePrice: 1780,
+    regularPrice: 1920,
+    productType: "frozen",
+    inStock: true,
+    image: "/products/rice.svg",
+    description:
+      "পরিবারের পুরো মাসের জন্য ঝরঝরে প্রিমিয়াম মিনিকেট চাল। অটো রাইস মিলের পলিশ ছাড়া পুষ্টিসমৃদ্ধ চাল।",
+    badge: "মাসিক বস্তা",
+    isMonthlySack: true,
+    price: 1780,
+    originalPrice: 1920,
+    deliveryEligible: ["standard", "express"],
+  },
+  {
+    id: "b6",
+    name: "Miniket Premium Rice",
+    bengaliName: "মিনিকেট চাল প্রিমিয়াম (ঝরঝরে)",
+    category: "Grocery & Staples",
+    unit: "kg",
+    salePrice: 360,
+    regularPrice: 390,
+    productType: "frozen",
+    inStock: true,
+    image: "/products/rice.svg",
+    description: "ঝরঝরে ভাত ও পোলাওয়ের জন্য আদর্শ দানাদার মিনিকেট চাল।",
+    badge: "সর্বাধিক বিক্রিত",
+    isMonthlySack: true,
+    price: 360,
+    originalPrice: 390,
+    deliveryEligible: ["standard", "express"],
+  },
+  {
+    id: "b3",
+    name: "Pure Fortified Soyabean Oil",
+    bengaliName: "রূপচাঁদা ফর্টিফাইড সয়াবিন তেল",
+    category: "Grocery & Staples",
+    unit: "kg",
+    salePrice: 890,
+    regularPrice: 940,
+    productType: "frozen",
+    inStock: true,
+    image: "/products/oil.svg",
+    description:
+      "ভিটামিন এ ও ডি সমৃদ্ধ বিশুদ্ধ পরিশোধিত রান্নার তেল। মাসিক বাজারের প্রধান উপাদান।",
+    badge: "১০% ছাড়",
+    isMonthlySack: true,
+    price: 890,
+    originalPrice: 940,
+    deliveryEligible: ["standard", "express"],
+  },
+  {
+    id: "b8",
+    name: "Red Lentils (Masoor Dal)",
+    bengaliName: "দেশি ছোট দানার মসুর ডাল",
+    category: "Grocery & Staples",
+    unit: "kg",
+    salePrice: 135,
+    regularPrice: 145,
+    productType: "frozen",
+    inStock: true,
+    image: "/products/lentils.svg",
+    description:
+      "রান্নায় দ্রুত গলে সুস্বাদু ও ঘন ডাল তৈরি হয়। বাছাইকৃত ১০০% ফ্রেশ ছোট দানা।",
+    badge: "বেস্ট সেলার",
+    price: 135,
+    originalPrice: 145,
+    deliveryEligible: ["standard", "express"],
+  },
+  {
+    id: "b15",
+    name: "Teer Whole Wheat Atta",
+    bengaliName: "তীর হোল হুইট আটা (লাল গম)",
+    category: "Grocery & Staples",
+    unit: "kg",
+    salePrice: 130,
+    regularPrice: 145,
+    productType: "frozen",
+    inStock: true,
+    image: "/products/flour.svg",
+    description:
+      "ফাইবার ও খনিজ সমৃদ্ধ খাঁটি গমের আটা। নরম ও দীর্ঘক্ষণ নরম থাকা রুটির নিশ্চয়তা।",
+    badge: "পুষ্টিকর আটা",
+    isMonthlySack: true,
+    price: 130,
+    originalPrice: 145,
+    deliveryEligible: ["standard", "express"],
+  },
+  {
+    id: "b16",
+    name: "Fresh Refined White Sugar",
+    bengaliName: "ফ্রেশ রিফাইন্ড চিনি",
+    category: "Grocery & Staples",
+    unit: "kg",
+    salePrice: 140,
+    regularPrice: 150,
+    productType: "frozen",
+    inStock: true,
+    image: "/products/flour.svg",
+    description:
+      "স্বচ্ছ দানাদার পরিশোধিত মিষ্টি চিনি। চা ও মিষ্টান্নের জন্য সেরা।",
+    badge: "১০০% খাঁটি",
+    price: 140,
+    originalPrice: 150,
+    deliveryEligible: ["standard", "express"],
+  },
+  {
+    id: "b17",
+    name: "Molla Super Iodized Salt",
+    bengaliName: "মোল্লা সুপার আয়োডিনযুক্ত লবণ",
+    category: "Grocery & Staples",
+    unit: "kg",
+    salePrice: 40,
+    regularPrice: 45,
+    productType: "frozen",
+    inStock: true,
+    image: "/products/flour.svg",
+    description: "ভ্যাকুয়াম ইভাপোরেটেড সাদা দানার আয়োডিনযুক্ত লবণ।",
+    badge: "আয়োডিনযুক্ত",
+    price: 40,
+    originalPrice: 45,
+    deliveryEligible: ["standard", "express"],
+  },
+
+  // 4. Spices & Masala (frozen)
+  {
+    id: "b18",
+    name: "Radhuni Pure Turmeric Powder",
+    bengaliName: "রাঁধুনী খাঁটি হলুদ গুঁড়া",
+    category: "Spices & Masala",
+    unit: "g",
+    salePrice: 95,
+    regularPrice: 105,
+    productType: "frozen",
+    inStock: true,
+    image: "/products/spices.svg",
+    description:
+      "প্রাকৃতিক কাঁচা হলুদ থেকে প্রক্রিয়াজাত। তরকারিতে নিখুঁত সোনালী বর্ণ ও সুবাস দেয়।",
+    badge: "১০০% খাঁটি",
+    price: 95,
+    originalPrice: 105,
+    deliveryEligible: ["standard", "express"],
+  },
+  {
+    id: "b19",
+    name: "Radhuni Pure Chili Powder",
+    bengaliName: "রাঁধুনী খাঁটি মরিচ গুঁড়া",
+    category: "Spices & Masala",
+    unit: "g",
+    salePrice: 110,
+    regularPrice: 120,
+    productType: "frozen",
+    inStock: true,
+    image: "/products/spices.svg",
+    description: "সিলেক্টেড লাল মরিচের গুঁড়া। ঝাঁঝালো স্বাদ ও চমৎকার লাল রঙ।",
+    badge: "ঝাল ও খাঁটি",
+    price: 110,
+    originalPrice: 120,
+    deliveryEligible: ["standard", "express"],
+  },
+  {
+    id: "b20",
+    name: "Radhuni Meat Curry Masala",
+    bengaliName: "রাঁধুনী মাংসের কারি রেডি-মিক্স মসলা",
+    category: "Spices & Masala",
+    unit: "g",
+    salePrice: 65,
+    regularPrice: 75,
+    productType: "frozen",
+    inStock: true,
+    image: "/products/spices.svg",
+    description:
+      "গরু ও খাসির মাংস রান্নার যাবতীয় মসলার নিখুঁত ব্যালেন্স। বাড়তি কোনো মসলা ছাড়াই সহজ রান্না।",
+    badge: "রেডি মিক্স",
+    price: 65,
+    originalPrice: 75,
+    deliveryEligible: ["standard", "express"],
+  },
+  {
+    id: "b21",
+    name: "Whole Garam Masala Pack",
+    bengaliName: "খাঁটি গোটা গরম মসলা প্যাক",
+    category: "Spices & Masala",
+    unit: "g",
+    salePrice: 180,
+    regularPrice: 200,
+    productType: "frozen",
+    inStock: true,
+    image: "/products/spices.svg",
+    description:
+      "সবুজ এলাচ, খাঁটি দারুচিনি, লবঙ্গ, গোলমরিচ ও তেজপাতার প্রিমিয়াম ফ্যামিলি প্যাক।",
+    badge: "বাছাইকৃত গোটা",
+    price: 180,
+    originalPrice: 200,
+    deliveryEligible: ["standard", "express"],
+  },
+
+  // 5. Beverages & Nutrition (frozen)
+  {
+    id: "b22",
+    name: "Ispahani Mirzapore Tea Best Blend",
+    bengaliName: "ইস্পাহানি মির্জাপুর সেরা ব্লেন্ড চা",
+    category: "Beverages & Nutrition",
+    unit: "g",
+    salePrice: 220,
+    regularPrice: 240,
+    productType: "frozen",
+    inStock: true,
+    image: "/products/tea.svg",
+    description:
+      "সিলেটের বাগান থেকে বাছাইকৃত তাজা পাতা। কড়া লিকার ও মনমাতানো সতেজ সুবাস।",
+    badge: "ফ্যামিলি প্যাক",
+    price: 220,
+    originalPrice: 240,
+    deliveryEligible: ["standard", "express"],
+  },
+  {
+    id: "b23",
+    name: "Dano Full Cream Milk Powder",
+    bengaliName: "ডানো ফুল ক্রিম গুঁড়া দুধ",
+    category: "Beverages & Nutrition",
+    unit: "g",
+    salePrice: 450,
+    regularPrice: 480,
+    productType: "frozen",
+    inStock: true,
+    image: "/products/milk.svg",
+    description:
+      "ইউরোপের প্রাকৃতিক খাঁটি গরুর দুধ থেকে প্রস্তুত ফ্যামিলি মিল্ক পাউডার। ক্যালসিয়াম ও ভিটামিনে সমৃদ্ধ।",
+    badge: "পুষ্টি প্যাক",
+    price: 450,
+    originalPrice: 480,
+    deliveryEligible: ["standard", "express"],
+  },
+  {
+    id: "b24",
+    name: "Horlicks Classic Malt Health Drink",
+    bengaliName: "হরলিক্স ক্লাসিক মল্ট হেলথ ড্রিংক",
+    category: "Beverages & Nutrition",
+    unit: "g",
+    salePrice: 380,
+    regularPrice: 410,
+    productType: "frozen",
+    inStock: true,
+    image: "/products/milk.svg",
+    description:
+      "বাচ্চা ও বড়দের রোগ প্রতিরোধ ক্ষমতা ও শক্তি বৃদ্ধির জন্য বৈজ্ঞানিকভাবে প্রমাণিত পুষ্টি পানীয়।",
+    badge: "হেলথ ড্রিংক",
+    price: 380,
+    originalPrice: 410,
+    deliveryEligible: ["standard", "express"],
+  },
+
+  // 6. Medicine & Healthcare (frozen with OTC flag)
+  {
+    id: "p1",
+    name: "Napa Extra",
+    bengaliName: "নাপা এক্সট্রা ট্যাবলেট",
+    category: "Medicine & Healthcare",
+    unit: "pis",
+    salePrice: 30,
+    regularPrice: 35,
+    productType: "frozen",
+    inStock: true,
+    image: "/products/napa.svg",
+    description: "তীব্র জ্বর, মাথাব্যথা, মাইগ্রেন ও ব্যথায় কার্যকরী।",
+    OTC: false,
+    generic: "Paracetamol + Caffeine",
+    manufacturer: "Beximco Pharma",
+    price: 30,
+    originalPrice: 35,
+  },
+  {
+    id: "p2",
+    name: "Seclo 20",
+    bengaliName: "সেকলো ২০ মি.গ্রা. ক্যাপসুল",
+    category: "Medicine & Healthcare",
+    unit: "pis",
+    salePrice: 60,
+    regularPrice: 70,
+    productType: "frozen",
+    inStock: true,
+    image: "/products/seclo.svg",
+    description: "গ্যাস্ট্রিক আলসার, এসিডিটি ও বুকজ্বালা নিরাময়ে।",
+    OTC: false,
+    generic: "Omeprazole",
+    manufacturer: "Square Pharmaceuticals",
+    price: 60,
+    originalPrice: 70,
+  },
+  {
+    id: "p3",
+    name: "SMC ORSaline-N",
+    bengaliName: "এসএমসি ওরস্যালাইন-এন",
+    category: "Medicine & Healthcare",
+    unit: "pis",
+    salePrice: 35,
+    regularPrice: 40,
+    productType: "frozen",
+    inStock: true,
+    image: "/products/orsaline.svg",
+    description: "পানিশূন্যতা ও ডায়রিয়ায় শরীর পুনরুজ্জীবনে জরুরি ওআরএস।",
+    OTC: false,
+    generic: "Oral Rehydration Salt",
+    manufacturer: "SMC Enterprise",
+    price: 35,
+    originalPrice: 40,
+  },
+  {
+    id: "p4",
+    name: "Savlon Antiseptic 100ml",
+    bengaliName: "স্যাভলন অ্যান্টিসেপটিক ১০০ মি.লি.",
+    category: "Medicine & Healthcare",
+    unit: "pis",
+    salePrice: 65,
+    regularPrice: 75,
+    productType: "frozen",
+    inStock: true,
+    image: "/products/savlon.svg",
+    description: "কাটা-ছেঁড়ায় প্রাথমিক চিকিৎসার জীবাণুনাশক লিকুইড।",
+    OTC: false,
+    generic: "Chlorhexidine Gluconate",
+    manufacturer: "ACI Consumer Care",
+    price: 65,
+    originalPrice: 75,
+  },
+  {
+    id: "p6",
+    name: "Fexo 120",
+    bengaliName: "ফেক্সো ১২০ মি.গ্রা. ট্যাবলেট",
+    category: "Medicine & Healthcare",
+    unit: "pis",
+    salePrice: 85,
+    regularPrice: 95,
+    productType: "frozen",
+    inStock: true,
+    image: "/products/fexo.svg",
+    description: "অ্যালার্জিক রাইনাইটিস, হাঁচি ও সর্দির উপশমে।",
+    OTC: false,
+    generic: "Fexofenadine HCl",
+    manufacturer: "Square Pharmaceuticals",
+    price: 85,
+    originalPrice: 95,
+  },
+  {
+    id: "p7",
+    name: "Ace Plus",
+    bengaliName: "এইস প্লাস ট্যাবলেট",
+    category: "Medicine & Healthcare",
+    unit: "pis",
+    salePrice: 30,
+    regularPrice: 35,
+    productType: "frozen",
+    inStock: true,
+    image: "/products/ace.svg",
+    description: "সর্দি-জ্বর ও মাথাব্যথায় দ্রুত ব্যথানাশক।",
+    OTC: false,
+    generic: "Paracetamol + Caffeine",
+    manufacturer: "Square Pharmaceuticals",
+    price: 30,
+    originalPrice: 35,
+  },
+  {
+    id: "p8",
+    name: "Napa 500mg",
+    bengaliName: "নাপা ৫০০ মি.গ্রা. ট্যাবলেট",
+    category: "Medicine & Healthcare",
+    unit: "pis",
+    salePrice: 15,
+    regularPrice: 18,
+    productType: "frozen",
+    inStock: true,
+    image: "/products/napa.svg",
+    description: "সাধারণ জ্বর ও শারীরিক ব্যথা উপশমে বিশ্বস্ত প্যারাসিটামল।",
+    OTC: false,
+    generic: "Paracetamol",
+    manufacturer: "Beximco Pharma",
+    price: 15,
+    originalPrice: 18,
+  },
+  {
+    id: "p10",
+    name: "Savlon Liquid 500ml",
+    bengaliName: "স্যাভলন লিকুইড ৫০০ মি.লি.",
+    category: "Medicine & Healthcare",
+    unit: "pis",
+    salePrice: 210,
+    regularPrice: 230,
+    productType: "frozen",
+    inStock: true,
+    image: "/products/savlon.svg",
+    description: "মেঝে ও কাপড় জীবাণুমুক্তকরণের ফ্যামিলি প্যাক।",
+    OTC: false,
+    generic: "Chlorhexidine Gluconate",
+    manufacturer: "ACI Consumer Care",
+    price: 210,
+    originalPrice: 230,
+  },
+  // Prescription-required medicines (OTC: true)
+  {
+    id: "p5",
+    name: "D-Rise 40000",
+    bengaliName: "ডি-রাইজ ৪০০০০ আইইউ ক্যাপসুল",
+    category: "Medicine & Healthcare",
+    unit: "pis",
+    salePrice: 180,
+    regularPrice: 200,
+    productType: "frozen",
+    inStock: true,
+    image: "/products/drise.svg",
+    description: "ভিটামিন ডি৩ ঘাটতি পূরণ ও হাড়ের পুষ্টিতে চিকিৎসকের নির্দেশিত।",
+    OTC: true,
+    prescriptionRequired: true,
+    generic: "Cholecalciferol",
+    manufacturer: "Incepta Pharmaceuticals",
+    price: 180,
+    originalPrice: 200,
+  },
+  {
+    id: "p9",
+    name: "Seclo 40",
+    bengaliName: "সেকলো ৪০ মি.গ্রা. ক্যাপসুল",
+    category: "Medicine & Healthcare",
+    unit: "pis",
+    salePrice: 110,
+    regularPrice: 120,
+    productType: "frozen",
+    inStock: true,
+    image: "/products/seclo.svg",
+    description:
+      "তীব্র গ্যাস্ট্রিক আলসার ও এসিড রিফ্লাক্সে চিকিৎসকের নির্দেশিত।",
+    OTC: true,
+    prescriptionRequired: true,
+    generic: "Omeprazole",
+    manufacturer: "Square Pharmaceuticals",
+    price: 110,
+    originalPrice: 120,
+  },
+  {
+    id: "p11",
+    name: "Sergel 20",
+    bengaliName: "সারজেল ২০ মি.গ্রা. ক্যাপসুল",
+    category: "Medicine & Healthcare",
+    unit: "pis",
+    salePrice: 80,
+    regularPrice: 90,
+    productType: "frozen",
+    inStock: true,
+    image: "/products/seclo.svg",
+    description: "ক্রনিক গ্যাস্ট্রাইটিসের চিকিৎসায় প্রেসক্রিপশন অনুযায়ী সেব্য।",
+    OTC: true,
+    prescriptionRequired: true,
+    generic: "Esomeprazole Magnesium",
+    manufacturer: "Healthcare Pharmaceuticals",
+    price: 80,
+    originalPrice: 90,
+  },
+  {
+    id: "p12",
+    name: "Rosuva 10",
+    bengaliName: "রসুভা ১০ মি.গ্রা. ট্যাবলেট",
+    category: "Medicine & Healthcare",
+    unit: "pis",
+    salePrice: 220,
+    regularPrice: 240,
+    productType: "frozen",
+    inStock: true,
+    image: "/products/drise.svg",
+    description: "রক্তে কোলেস্টেরল নিয়ন্ত্রণে প্রেসক্রিপশন অনুযায়ী সেব্য।",
+    OTC: true,
+    prescriptionRequired: true,
+    generic: "Rosuvastatin Calcium",
+    manufacturer: "Square Pharmaceuticals",
+    price: 220,
+    originalPrice: 240,
   },
 ];
