@@ -33,7 +33,4 @@
   <rect x="75" y="65" width="28" height="50" rx="4" fill="#facc15" stroke="#eab308" stroke-width="2"/>
   <rect x="83" y="55" width="12" height="10" fill="#ef4444"/>
 
-  <!-- Fresh Badge Floating -->
-  <rect x="80" y="232" width="120" height="24" rx="4" fill="#059669"/>
-  <text x="140" y="248" font-family="'Noto Serif Bengali', system-ui, sans-serif" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">তাজা কাঁচাবাজার</text>
 </svg>

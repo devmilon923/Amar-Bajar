@@ -31,7 +31,4 @@
   <text x="120" y="148" font-family="'Noto Serif Bengali', system-ui, sans-serif" font-size="8" font-weight="700" fill="#0f172a" text-anchor="middle">সয়াবিন তেল</text>
   <text x="120" y="157" font-family="system-ui, sans-serif" font-size="7" font-weight="600" fill="#dc2626" text-anchor="middle">৫ লিটার</text>
   
-  <!-- Fresh Label Accent -->
-  <rect x="70" y="208" width="100" height="20" rx="3" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
-  <text x="120" y="222" font-family="'Noto Serif Bengali', system-ui, sans-serif" font-size="10" font-weight="700" fill="#065f46" text-anchor="middle">১০০% খাঁটি তেল</text>
 </svg>

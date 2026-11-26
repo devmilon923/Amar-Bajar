@@ -2,14 +2,14 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Search, ChevronRight, ArrowLeft, UploadCloud, FileText } from "lucide-react";
+import { Search, ChevronRight, ArrowLeft } from "lucide-react";
 import { Navbar } from "@/components/navbar/Navbar";
 import { MobileBottomNav } from "@/components/navbar/MobileBottomNav";
 import { Footer } from "@/components/landing/Footer";
 import { ALL_GROCERY_PRODUCTS, GroceryProduct } from "@/lib/data/products";
-import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductDetailsModal } from "@/components/product/ProductDetailsModal";
+import { PrescriptionBanner } from "@/components/pharmacy/PrescriptionBanner";
 import { useCart } from "@/components/cart/CartContext";
 
 export default function PharmacyCatalogPage() {
@@ -107,35 +107,9 @@ export default function PharmacyCatalogPage() {
         </div>
 
         {/* Prescription Upload Strip */}
-        <div className="border-b border-slate-200/80 bg-white py-3.5">
+        <div className="border-b border-slate-200/80 bg-slate-50/40 py-3.5">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="py-3 px-4 rounded-sm border border-sky-200 bg-sky-50/70 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xs">
-              <div className="flex items-center gap-3">
-                <div className="size-8 rounded-sm bg-sky-600 text-white flex items-center justify-center shrink-0">
-                  <UploadCloud className="size-4" />
-                </div>
-                <div className="text-left">
-                  <h3 className="text-xs sm:text-sm font-bold text-slate-900">
-                    ডাক্তারের প্রেসক্রিপশন আছে? ছবি তুলে সরাসরি আপলোড করুন
-                  </h3>
-                  <p className="text-[11px] text-slate-600">
-                    আমাদের রেজিস্টার্ড ফার্মাসিস্ট যাচাই করে দ্রুত ওষুধ পাঠিয়ে দেবে • প্রেসক্রিপশনে ফ্ল্যাট ১০% ছাড়
-                  </p>
-                </div>
-              </div>
-
-              <div className="shrink-0 w-full sm:w-auto">
-                <Button
-                  size="sm"
-                  type="button"
-                  onClick={() => openPrescriptionModal()}
-                  className="w-full sm:w-auto bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs h-8.5 px-4 cursor-pointer shadow-2xs transition-colors duration-150 inline-flex items-center gap-1.5"
-                >
-                  <FileText className="size-3.5" />
-                  <span>Order via Prescription (প্রেসক্রিপশন দিয়ে অর্ডার)</span>
-                </Button>
-              </div>
-            </div>
+            <PrescriptionBanner onOpen={() => openPrescriptionModal()} />
           </div>
         </div>
 

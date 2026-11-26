@@ -22,31 +22,8 @@ import { GasBookingSection } from "@/components/landing/GasBookingSection";
 import { GAS_BRANDS } from "@/lib/data/products";
 
 export default function GasPage() {
-  const [toastMessage, setToastMessage] = React.useState<string | null>(null);
-
-  const handleDirectGasOrder = (
-    brand: string,
-    type: "refill" | "new",
-    price: number
-  ) => {
-    setToastMessage(
-      `গ্যাস ডেলিভারি অর্ডার প্রস্তুত: ${brand} (${
-        type === "refill" ? "রিফিল" : "নতুন সিলিন্ডার"
-      }) - ৳${price.toLocaleString("bn-BD")}`
-    );
-    setTimeout(() => setToastMessage(null), 3500);
-  };
-
   return (
     <div className="relative min-h-screen flex flex-col bg-white text-slate-900 selection:bg-orange-100 selection:text-orange-900">
-      {/* Toast Notification */}
-      {toastMessage && (
-        <div className="fixed top-20 right-4 z-50 flex items-center gap-2 rounded-sm bg-slate-900 text-white px-4 py-2.5 text-xs font-medium shadow-xl animate-in fade-in slide-in-from-top-2 duration-150 max-w-sm">
-          <span className="size-2 rounded-full bg-orange-500 animate-pulse shrink-0" />
-          <span>{toastMessage}</span>
-        </div>
-      )}
-
       {/* Universal Navbar */}
       <Navbar />
 
@@ -138,7 +115,7 @@ export default function GasPage() {
         </div>
 
         {/* 1-Click Interactive Gas Booking Section */}
-        <GasBookingSection onDirectGasOrder={handleDirectGasOrder} />
+        <GasBookingSection />
 
         {/* Available Brands Showcase Grid */}
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">

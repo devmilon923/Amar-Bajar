@@ -11,7 +11,4 @@
   <!-- Label text -->
   <text x="120" y="148" font-family="'Noto Serif Bengali', system-ui, sans-serif" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">প্রিমিয়াম চা</text>
   <text x="120" y="162" font-family="'Noto Serif Bengali', system-ui, sans-serif" font-size="9" font-weight="600" fill="#fef08a" text-anchor="middle">ফ্যামিলি প্যাক ৪০০ গ্রাম</text>
-  <!-- Stamp -->
-  <rect x="65" y="202" width="110" height="20" rx="3" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
-  <text x="120" y="216" font-family="'Noto Serif Bengali', system-ui, sans-serif" font-size="10" font-weight="700" fill="#065f46" text-anchor="middle">ইস্পাহানি মির্জাপুর চা</text>
 </svg>

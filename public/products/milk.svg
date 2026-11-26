@@ -9,7 +9,4 @@
   <circle cx="120" cy="135" r="12" fill="#3b82f6"/>
   <path d="M 120 126 C 124 132, 126 137, 120 143 C 114 137, 116 132, 120 126 Z" fill="#ffffff"/>
   <text x="120" y="172" font-family="'Noto Serif Bengali', system-ui, sans-serif" font-size="9" font-weight="700" fill="#1e40af" text-anchor="middle">ফুল ক্রিম গুঁড়া দুধ (১ কেজি)</text>
-  <!-- Stamp -->
-  <rect x="60" y="202" width="120" height="20" rx="3" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
-  <text x="120" y="216" font-family="'Noto Serif Bengali', system-ui, sans-serif" font-size="10" font-weight="700" fill="#1d4ed8" text-anchor="middle">পুষ্টি ও ফ্যামিলি গুঁড়া দুধ</text>
 </svg>

@@ -12,7 +12,6 @@ import { CustomerTrustBar } from "@/components/landing/CustomerTrustBar";
 import { Footer } from "@/components/landing/Footer";
 
 export default function Home() {
-  const [activeGasOrders, setActiveGasOrders] = React.useState(0);
   const [toastMessage, setToastMessage] = React.useState<string | null>(null);
 
   // Track 1: Combined Cart notification
@@ -23,21 +22,6 @@ export default function Home() {
   }) => {
     setToastMessage(`"${item.title}" ব্যাগে যোগ করা হয়েছে।`);
     setTimeout(() => setToastMessage(null), 2500);
-  };
-
-  // Track 2: Standalone Gas Direct Order
-  const handleDirectGasOrder = (
-    brand: string,
-    type: "refill" | "new",
-    price: number,
-  ) => {
-    setActiveGasOrders((prev) => prev + 1);
-    setToastMessage(
-      `গ্যাস ডেলিভারি অর্ডার নিশ্চিত হয়েছে: ${brand} (১২ কেজি ${
-        type === "refill" ? "রিফিল" : "নতুন"
-      }) - ৳${price.toLocaleString("bn-BD")}`,
-    );
-    setTimeout(() => setToastMessage(null), 3500);
   };
 
   const handlePrescriptionUpload = (fileName: string) => {
@@ -58,7 +42,7 @@ export default function Home() {
       )}
 
       {/* Universal Hyperlocal Navbar */}
-      <Navbar activeGasOrders={activeGasOrders} />
+      <Navbar />
 
       {/* Main Content Feed */}
       <main className="flex-1 pb-16 md:pb-0">
@@ -78,7 +62,7 @@ export default function Home() {
         />
 
         {/* 4. Track 2: Standalone LP Gas 1-Click Booking */}
-        <GasBookingSection onDirectGasOrder={handleDirectGasOrder} />
+        <GasBookingSection />
 
         {/* 5. Customer Trust & Guarantees (Clean, uncluttered, relevant) */}
         <CustomerTrustBar />

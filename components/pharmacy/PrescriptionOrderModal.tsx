@@ -153,14 +153,7 @@ export function PrescriptionOrderModal({
               {/* METHOD 1: WEB FORM */}
               {activeTab === "form" && (
                 <form onSubmit={handleSubmit} className="space-y-4">
-                  {/* Info Notice */}
-                  <div className="p-3 rounded-sm bg-sky-50/70 border border-sky-200 text-xs text-slate-700 flex items-start gap-2.5">
-                    <Percent className="size-4 text-sky-600 shrink-0 mt-0.5" />
-                    <div>
-                      <strong className="text-sky-950 font-bold">১০% ফ্ল্যাট প্রেসক্রিপশন ছাড়: </strong>
-                      প্রেসক্রিপশনের ছবি আপলোড করলে ফার্মাসিস্ট স্টক ও মোট বিল হিসাব করে কাস্টম কোট প্রস্তুত করবে।
-                    </div>
-                  </div>
+        
 
                   {/* File Upload Dropzone */}
                   <div>

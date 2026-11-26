@@ -7,11 +7,7 @@ import { Button } from "@/components/ui/button";
 import { GAS_BRANDS, GasBrand } from "@/lib/data/products";
 import { useCart } from "@/components/cart/CartContext";
 
-interface GasBookingSectionProps {
-  onDirectGasOrder?: (brand: string, type: "refill" | "new", price: number) => void;
-}
-
-export function GasBookingSection({ onDirectGasOrder }: GasBookingSectionProps) {
+export function GasBookingSection() {
   const { openGasModal } = useCart();
   const [selectedBrand, setSelectedBrand] = React.useState<GasBrand>(GAS_BRANDS[0]);
   const [selectedSize, setSelectedSize] = React.useState<"12kg" | "35kg">("12kg");
@@ -22,7 +18,6 @@ export function GasBookingSection({ onDirectGasOrder }: GasBookingSectionProps) 
 
   const handleLaunchModal = () => {
     openGasModal(selectedBrand.id, selectedSize, orderType);
-    onDirectGasOrder?.(selectedBrand.fullName, orderType, currentPrice);
   };
 
   return (

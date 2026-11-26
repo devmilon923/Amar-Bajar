@@ -105,11 +105,7 @@ export function ProductCard({
                 <span className="hidden sm:inline text-sky-700/90">(গোডাউন)</span>
               </span>
             )}
-            {isOTC && (
-              <span className="hidden sm:inline-block text-[8px] font-bold px-1.5 py-0.2 rounded-xs bg-amber-100 text-amber-900 border border-amber-200 shadow-2xs">
-                Rx প্রেসক্রিপশন
-              </span>
-            )}
+   
           </div>
 
           {/* Night Guardrail Overlay (Post 8 PM) */}

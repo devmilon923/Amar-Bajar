@@ -20,6 +20,4 @@
     <circle cx="144" cy="150" r="8"/>
     <circle cx="168" cy="150" r="8"/>
   </g>
-  <rect x="70" y="200" width="100" height="20" rx="3" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
-  <text x="120" y="214" font-family="'Noto Serif Bengali', system-ui, sans-serif" font-size="10" font-weight="700" fill="#e11d48" text-anchor="middle">১০টি ট্যাবলেট • স্কয়ার</text>
 </svg>

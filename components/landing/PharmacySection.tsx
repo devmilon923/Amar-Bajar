@@ -2,11 +2,12 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { UploadCloud, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { ALL_GROCERY_PRODUCTS, GroceryProduct } from "@/lib/data/products";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductDetailsModal } from "@/components/product/ProductDetailsModal";
+import { PrescriptionBanner } from "@/components/pharmacy/PrescriptionBanner";
 import { useCart } from "@/components/cart/CartContext";
 
 interface PharmacySectionProps {
@@ -77,35 +78,11 @@ export function PharmacySection({
           </Link>
         </div>
 
-        {/* Compact Prescription Upload Strip (Informational Banner) */}
-        <div className="mb-6 py-3 px-4 rounded-sm border border-sky-200 bg-sky-50/70 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xs">
-          <div className="flex items-center gap-3">
-            <div className="size-8 rounded-sm bg-sky-600 text-white flex items-center justify-center shrink-0">
-              <UploadCloud className="size-4" />
-            </div>
-            <div className="text-left">
-              <h3 className="text-xs sm:text-sm font-bold text-slate-900">
-                ডাক্তারের প্রেসক্রিপশন আছে? ছবি তুলে সরাসরি আপলোড করুন
-              </h3>
-              <p className="text-[11px] text-slate-600">
-                আমাদের রেজিস্টার্ড ফার্মাসিস্ট যাচাই করে দ্রুত ওষুধ পাঠিয়ে দেবে
-                • প্রেসক্রিপশনে ফ্ল্যাট ১০% ছাড়
-              </p>
-            </div>
-          </div>
-
-          <div className="shrink-0 w-full sm:w-auto">
-            <Button
-              size="sm"
-              type="button"
-              onClick={() => openPrescriptionModal()}
-              className="w-full sm:w-auto h-8.5 px-4 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs rounded-sm cursor-pointer shadow-xs inline-flex items-center gap-1.5"
-            >
-              <UploadCloud className="size-3.5 text-white" />
-              <span>Order via Prescription (প্রেসক্রিপশন দিয়ে অর্ডার)</span>
-            </Button>
-          </div>
-        </div>
+        {/* Prescription Upload Strip */}
+        <PrescriptionBanner
+          onOpen={() => openPrescriptionModal()}
+          className="mb-6"
+        />
 
         {/* Product Grid: 5 columns on desktop, strictly 1:1 image aspect ratio */}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-4">

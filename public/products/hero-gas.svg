@@ -38,7 +38,4 @@
   <!-- Bottom Foot Ring -->
   <rect x="102" y="192" width="76" height="16" rx="4" fill="#7c2d12" stroke="#9a3412" stroke-width="2"/>
 
-  <!-- Safety Seal / Digital Scale Tag -->
-  <rect x="70" y="232" width="140" height="24" rx="4" fill="#ea580c"/>
-  <text x="140" y="248" font-family="'Noto Serif Bengali', system-ui, sans-serif" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">ওজন মেপে দরজায় রিফিল</text>
 </svg>

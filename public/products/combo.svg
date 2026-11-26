@@ -11,7 +11,4 @@
   <ellipse cx="120" cy="108" rx="20" ry="16" fill="#a16207"/> <!-- Potato -->
   <circle cx="145" cy="114" r="16" fill="#15803d"/> <!-- Green pepper/cabbage -->
   <path d="M 120 78 L 138 102 L 126 106 Z" fill="#ea580c"/> <!-- Carrot -->
-  <!-- Stamp -->
-  <rect x="45" y="202" width="150" height="20" rx="3" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
-  <text x="120" y="216" font-family="'Noto Serif Bengali', system-ui, sans-serif" font-size="10" font-weight="700" fill="#065f46" text-anchor="middle">সাপ্তাহিক তাজা সবজি কম্বো</text>
 </svg>

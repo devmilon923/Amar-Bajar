@@ -19,7 +19,4 @@
   <path d="M 95 105 C 85 118, 92 135, 105 130 C 112 125, 105 110, 95 105 Z" fill="#f59e0b" opacity="0.3"/>
   <path d="M 145 105 C 155 118, 148 135, 135 130 C 128 125, 135 110, 145 105 Z" fill="#f59e0b" opacity="0.3"/>
 
-  <!-- Halal Badge Stamp -->
-  <rect x="70" y="200" width="100" height="20" rx="3" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
-  <text x="120" y="214" font-family="'Noto Serif Bengali', system-ui, sans-serif" font-size="10" font-weight="700" fill="#065f46" text-anchor="middle">তাজা ব্রয়লার (হালাল)</text>
 </svg>

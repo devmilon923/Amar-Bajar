@@ -22,7 +22,4 @@
   <text x="120" y="128" font-family="'Noto Serif Bengali', system-ui, sans-serif" font-size="9" font-weight="700" fill="#047857" text-anchor="middle">মিনিকেট চাল</text>
   <text x="120" y="142" font-family="'Noto Serif Bengali', system-ui, sans-serif" font-size="8" font-weight="600" fill="#64748b" text-anchor="middle">৫ কেজি ব্যাগ</text>
   
-  <!-- Stamp -->
-  <rect x="70" y="204" width="100" height="20" rx="3" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
-  <text x="120" y="218" font-family="'Noto Serif Bengali', system-ui, sans-serif" font-size="10" font-weight="700" fill="#065f46" text-anchor="middle">প্রিমিয়াম মিনিকেট</text>
 </svg>

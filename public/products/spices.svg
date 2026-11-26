@@ -15,6 +15,4 @@
     <circle cx="140" cy="124" r="2.8"/>
     <circle cx="105" cy="126" r="3.2"/>
   </g>
-  <rect x="60" y="202" width="120" height="20" rx="3" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
-  <text x="120" y="216" font-family="'Noto Serif Bengali', system-ui, sans-serif" font-size="10" font-weight="700" fill="#991b1b" text-anchor="middle">খাঁটি গোটা ও গুঁড়া মসলা</text>
 </svg>

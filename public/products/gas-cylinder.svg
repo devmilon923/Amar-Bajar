@@ -39,7 +39,4 @@
   <!-- Bottom Foot Ring -->
   <rect x="86" y="182" width="68" height="14" rx="3" fill="#7c2d12" stroke="#9a3412" stroke-width="1.5"/>
 
-  <!-- Certified Tag -->
-  <rect x="70" y="210" width="100" height="20" rx="3" fill="#fff7ed" stroke="#fed7aa" stroke-width="1"/>
-  <text x="120" y="224" font-family="'Noto Serif Bengali', system-ui, sans-serif" font-size="10" font-weight="700" fill="#c2410c" text-anchor="middle">১২ কেজি সিলিন্ডার</text>
 </svg>

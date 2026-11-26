@@ -44,7 +44,4 @@
   <!-- Mouth -->
   <path d="M 40 120 L 46 122" stroke="#334155" stroke-width="2"/>
   
-  <!-- River Fresh Badge -->
-  <rect x="70" y="200" width="100" height="20" rx="3" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
-  <text x="120" y="214" font-family="'Noto Serif Bengali', system-ui, sans-serif" font-size="10" font-weight="700" fill="#065f46" text-anchor="middle">নদীর তাজা রুই</text>
 </svg>
