@@ -2,8 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { UploadCloud, Check, ArrowRight } from "lucide-react";
-import { PHARMACY_ITEMS, PharmacyItem } from "@/lib/data/products";
+import { UploadCloud, ArrowRight } from "lucide-react";
+import { ALL_GROCERY_PRODUCTS, GroceryProduct } from "@/lib/data/products";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductDetailsModal } from "@/components/product/ProductDetailsModal";
@@ -16,29 +16,34 @@ interface PharmacySectionProps {
 
 export function PharmacySection({
   onAddToCart,
-  onPrescriptionUploaded,
 }: PharmacySectionProps) {
   const { addItem, decrementItem, items, openPrescriptionModal } = useCart();
   const [selectedDetailItem, setSelectedDetailItem] =
-    React.useState<PharmacyItem | null>(null);
+    React.useState<GroceryProduct | null>(null);
 
-  // Landing page displays a maximum of 2 rows (5 products per row = max 10 products)
-  const displayItems = PHARMACY_ITEMS.slice(0, 10);
+  // Landing page displays up to 10 Medicine & Healthcare schema products
+  const displayItems = React.useMemo(
+    () =>
+      ALL_GROCERY_PRODUCTS.filter(
+        (p) => p.category === "Medicine & Healthcare",
+      ).slice(0, 10),
+    [],
+  );
 
   const getItemCount = (id: string) => {
     return items.find((i) => i.id === id)?.quantity || 0;
   };
 
-  const handleAdd = (item: PharmacyItem) => {
+  const handleAdd = (item: GroceryProduct) => {
     addItem(item, "medicine");
     onAddToCart?.({
       id: item.id,
       title: `${item.name} (${item.unit})`,
-      price: item.price,
+      price: item.salePrice,
     });
   };
 
-  const handleDecrement = (item: PharmacyItem) => {
+  const handleDecrement = (item: GroceryProduct) => {
     decrementItem(item.id);
   };
 

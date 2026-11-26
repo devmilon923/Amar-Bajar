@@ -3,7 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, ArrowRight, Flame, FileText, Clock, CheckCircle2, ShoppingBag } from "lucide-react";
+import { ChevronLeft, ChevronRight, ArrowRight, Flame, FileText, Clock, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/components/cart/CartContext";
 
@@ -57,7 +57,7 @@ const SLIDES: HeroSlide[] = [
   {
     id: "bazar-slide",
     badge: "আজকের তাজা কাঁচাবাজার",
-    title: "তাজা শাকসবজি, মাছ ও মাংস",
+    title: "তাজা সবজি ও মাছ-মাংস",
     highlightText: "পৌঁছে যাবে ৩০ মিনিটে",
     description: "আড়ত ও খামার থেকে বাছাইকৃত তাজা কাঁচাবাজার ও রান্নাঘরের সওদা সরাসরি আপনার বাসায়।",
     ctaText: "আজকের বাজার দেখুন",
@@ -81,7 +81,7 @@ const SLIDES: HeroSlide[] = [
   {
     id: "gas-slide",
     badge: "ইনস্ট্যান্ট এলপি গ্যাস",
-    title: "১২ কেজি এলপি গ্যাস রিফিল",
+    title: "১২ কেজি এলপি গ্যাস",
     highlightText: "দরজায় ওজন মেপে নিন",
     description: "বসুন্ধরা, ওমেরা, বেক্সিমকো — ডিজিটাল স্কেলে দরজায় ওজন মেপে সিল করা গ্যাস সিলিন্ডার বুঝে নিন।",
     ctaText: "গ্যাস রিফিল বুক করুন",
@@ -187,10 +187,10 @@ export function HeroBanner() {
                           </span>
                         </div>
 
-                        {/* Main Headline (Prominent H1 hierarchy - visibly bolder and larger than section headers) */}
-                        <h1 className="text-xl xs:text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-slate-900 tracking-tight leading-[1.2] sm:leading-[1.18]">
-                          <span className="block">{s.title}</span>
-                          <span className={`block ${sTheme.highlight}`}>{s.highlightText}</span>
+                        {/* Main Headline (Clean 2-line layout across mobile 375px+ and desktop) */}
+                        <h1 className="text-[17px] min-[400px]:text-xl sm:text-3xl lg:text-[34px] font-extrabold text-slate-900 tracking-tight leading-[1.25] sm:leading-[1.18]">
+                          <span className="block sm:whitespace-nowrap">{s.title}</span>
+                          <span className={`block sm:whitespace-nowrap ${sTheme.highlight}`}>{s.highlightText}</span>
                         </h1>
 
                         {/* Subtitle (Shown on sm+ to keep mobile app view high density) */}
@@ -199,35 +199,23 @@ export function HeroBanner() {
                         </p>
                       </div>
 
-                      {/* Primary CTA Buttons (Slide link + Direct Shop Now / Cart) */}
-                      <div className="mt-2.5 sm:mt-5 flex items-center gap-2 flex-wrap">
+                      {/* Primary CTA Button */}
+                      <div className="mt-2.5 sm:mt-5 flex items-center">
                         <Link href={s.ctaHref} tabIndex={isActive ? 0 : -1}>
                           <Button
                             size="sm"
                             tabIndex={isActive ? 0 : -1}
-                            className={`h-7.5 sm:h-10 px-3.5 sm:px-5 font-bold text-xs sm:text-sm shadow-xs cursor-pointer inline-flex items-center gap-1.5 transition-all duration-300 ${sTheme.ctaButton}`}
+                            className={`h-8 sm:h-10 px-4 sm:px-5 font-bold text-xs sm:text-sm shadow-xs cursor-pointer inline-flex items-center gap-1.5 transition-all duration-300 ${sTheme.ctaButton}`}
                           >
                             <span>{s.ctaText}</span>
                             <ArrowRight className="size-3.5 sm:size-4" />
-                          </Button>
-                        </Link>
-
-                        <Link href="/cart" tabIndex={isActive ? 0 : -1}>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            tabIndex={isActive ? 0 : -1}
-                            className="h-7.5 sm:h-10 px-3 sm:px-4 font-bold text-xs sm:text-sm border-slate-300 bg-white/95 hover:bg-white text-slate-800 hover:text-emerald-700 shadow-2xs cursor-pointer inline-flex items-center gap-1.5 transition-all"
-                          >
-                            <ShoppingBag className="size-3.5 sm:size-4 text-emerald-600" />
-                            <span>Shop Now (ব্যাগ সাজান)</span>
                           </Button>
                         </Link>
                       </div>
                     </div>
 
                     {/* Product Visual Showcase (Transparent Artwork with Ambient Soft Glow) */}
-                    <div className="relative size-24 xs:size-28 sm:size-48 lg:size-56 flex items-center justify-center shrink-0">
+                    <div className="relative size-22 min-[400px]:size-26 sm:size-48 lg:size-56 flex items-center justify-center shrink-0">
                       {/* Ambient Soft Glow */}
                       <div
                         className={`absolute inset-1 sm:inset-3 rounded-full ${sTheme.glow} blur-xl sm:blur-2xl -z-0 opacity-80 pointer-events-none transition-colors duration-500`}

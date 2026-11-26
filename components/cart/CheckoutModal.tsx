@@ -14,26 +14,33 @@ import {
   ShieldCheck,
   ArrowRight,
   AlertCircle,
-  Copy,
-  Check,
 } from "lucide-react";
 import { useCart } from "./CartContext";
 import { Button } from "@/components/ui/button";
 
-export function CheckoutModal() {
+export interface CheckoutModalProps {
+  packageScope?: "fresh" | "frozen" | null;
+}
+
+export function CheckoutModal({ packageScope }: CheckoutModalProps = {}) {
   const {
     items,
     cartCount,
-    cartSubtotal,
-    deliveryFee,
     cartTotal,
+    freshItems,
+    frozenItems,
+    freshSubtotal,
+    frozenSubtotal,
     isCheckoutOpen,
+    checkoutScope,
     closeCheckout,
     clearCart,
+    clearFreshItems,
+    clearFrozenItems,
     deliveryType,
     prescriptionFile,
     hasPrescriptionRequiredItems,
-    simulatedTime,
+    isPost3PM,
     setLastPlacedOrder,
   } = useCart();
 
@@ -44,53 +51,159 @@ export function CheckoutModal() {
   const [paymentMethod, setPaymentMethod] = React.useState<"cod" | "bkash">("cod");
   const [isSubmitted, setIsSubmitted] = React.useState(false);
   const [generatedOrderId, setGeneratedOrderId] = React.useState("");
+  const [submittedTotal, setSubmittedTotal] = React.useState<number | null>(null);
+  const [submittedDeliveryType, setSubmittedDeliveryType] = React.useState<
+    "standard" | "express" | null
+  >(null);
+  const [submittedScope, setSubmittedScope] = React.useState<
+    "fresh" | "frozen" | null
+  >(null);
   const [copiedText, setCopiedText] = React.useState<string | null>(null);
+
+  const activeScope = packageScope ?? checkoutScope;
+  const displayScope = submittedScope ?? activeScope;
+
+  const scopedItems = React.useMemo(() => {
+    if (activeScope === "fresh") return freshItems;
+    if (activeScope === "frozen") return frozenItems;
+    return items;
+  }, [activeScope, freshItems, frozenItems, items]);
+
+  const effectiveDeliveryType =
+    activeScope === "fresh" ? "express" : deliveryType;
+
+  const effectiveDeliveryFee = React.useMemo(() => {
+    if (scopedItems.length === 0) return 0;
+    if (activeScope === "fresh") return 60;
+    return deliveryType === "express" ? 60 : 35;
+  }, [activeScope, scopedItems.length, deliveryType]);
+
+  const effectiveSubtotal = React.useMemo(() => {
+    if (activeScope === "fresh") return freshSubtotal;
+    if (activeScope === "frozen") return frozenSubtotal;
+    return items.reduce((s, i) => s + i.price * i.quantity, 0);
+  }, [activeScope, freshSubtotal, frozenSubtotal, items]);
+
+  const effectiveTotal = React.useMemo(() => {
+    if (activeScope === "fresh") {
+      return freshItems.length > 0 ? freshSubtotal + 60 : 0;
+    }
+    if (activeScope === "frozen") {
+      const fee = deliveryType === "express" ? 60 : 35;
+      return frozenItems.length > 0 ? frozenSubtotal + fee : 0;
+    }
+    return cartTotal;
+  }, [
+    activeScope,
+    freshItems.length,
+    frozenItems.length,
+    freshSubtotal,
+    frozenSubtotal,
+    deliveryType,
+    cartTotal,
+  ]);
+
+  const effectiveCount = React.useMemo(() => {
+    if (activeScope === "fresh") {
+      return freshItems.reduce((s, i) => s + i.quantity, 0);
+    }
+    if (activeScope === "frozen") {
+      return frozenItems.reduce((s, i) => s + i.quantity, 0);
+    }
+    return cartCount;
+  }, [activeScope, freshItems, frozenItems, cartCount]);
+
+  const scopedHasRx = React.useMemo(() => {
+    if (!activeScope) return hasPrescriptionRequiredItems && Boolean(prescriptionFile);
+    return scopedItems.some(
+      (i) => (i.productType === "medicine" || i.prescriptionRequired) && Boolean(i.prescriptionFile),
+    );
+  }, [activeScope, scopedItems, hasPrescriptionRequiredItems, prescriptionFile]);
+
+  const handleCloseModal = React.useCallback(() => {
+    setIsSubmitted(false);
+    setSubmittedTotal(null);
+    setSubmittedDeliveryType(null);
+    setSubmittedScope(null);
+    closeCheckout();
+  }, [closeCheckout]);
 
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeCheckout();
+      if (e.key === "Escape") handleCloseModal();
     };
     if (isCheckoutOpen) {
       window.addEventListener("keydown", handleKeyDown);
     }
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isCheckoutOpen, closeCheckout]);
+  }, [isCheckoutOpen, handleCloseModal]);
 
   if (!isCheckoutOpen) return null;
 
+  const shownDeliveryType = submittedDeliveryType ?? effectiveDeliveryType;
   const estimatedDeliveryTime =
-    deliveryType === "express"
+    shownDeliveryType === "express"
       ? "৩০-৪৫ মিনিট (ইনস্ট্যান্ট এক্সপ্রেস রাইডার)"
-      : simulatedTime === "post3pm"
+      : isPost3PM
       ? "আগামীকাল বিকেল ৪টা – ৫টা (ব্যাচ ডেলিভারি)"
       : "আজ বিকেল ৪টা – ৫টা (ব্যাচ ডেলিভারি)";
+
+  const displayTotal = submittedTotal ?? effectiveTotal;
 
   const handleSubmitOrder = (e: React.FormEvent) => {
     e.preventDefault();
     const orderId = `AB-${Math.floor(100000 + Math.random() * 900000)}`;
+    const scopeAtSubmit = activeScope ?? null;
     setGeneratedOrderId(orderId);
+    setSubmittedTotal(effectiveTotal);
+    setSubmittedDeliveryType(effectiveDeliveryType);
+    setSubmittedScope(scopeAtSubmit);
     setIsSubmitted(true);
 
     const orderData = {
       orderId,
-      deliveryType,
+      orderType:
+        scopeAtSubmit === "fresh"
+          ? "fresh_wet_market"
+          : scopeAtSubmit === "frozen"
+          ? "warehouse_frozen_and_medicine"
+          : "combined",
+      deliveryType: effectiveDeliveryType,
       estimatedDeliveryTime,
-      totalAmount: cartTotal,
-      itemsCount: cartCount,
+      subtotal: effectiveSubtotal,
+      deliveryFee: effectiveDeliveryFee,
+      totalAmount: effectiveTotal,
+      itemsCount: effectiveCount,
+      items: scopedItems.map((i) => ({
+        id: i.id,
+        name: i.bengaliName || i.name,
+        quantity: i.quantity,
+        unit: i.unit,
+        unitPrice: i.price,
+        lineTotal: i.price * i.quantity,
+        prescriptionFile: i.prescriptionFile ?? null,
+      })),
       recipientName: name,
       recipientPhone: phone,
       recipientAddress: address,
+      notes,
       paymentMethod,
-      prescriptionAttached: Boolean(prescriptionFile),
+      prescriptionAttached: scopedHasRx,
     };
 
-    setLastPlacedOrder(orderData);
-    clearCart();
-  };
+    console.log(
+      `[AmarBajar] Individual Order Submitted (${orderData.orderType}):`,
+      orderData,
+    );
 
-  const handleFinish = () => {
-    setIsSubmitted(false);
-    closeCheckout();
+    setLastPlacedOrder(orderData);
+    if (scopeAtSubmit === "fresh") {
+      clearFreshItems();
+    } else if (scopeAtSubmit === "frozen") {
+      clearFrozenItems();
+    } else {
+      clearCart();
+    }
   };
 
   return (
@@ -98,7 +211,7 @@ export function CheckoutModal() {
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity duration-150 animate-in fade-in"
-        onClick={closeCheckout}
+        onClick={handleCloseModal}
       />
 
       {/* Modal Dialog */}
@@ -108,13 +221,22 @@ export function CheckoutModal() {
         <div className="sticky top-0 z-10 bg-white/95 backdrop-blur-xs px-4 sm:px-6 py-3.5 border-b border-slate-100 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="text-base">{isSubmitted ? "🎉" : "📋"}</span>
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
-              {isSubmitted ? "অর্ডার ট্র্যাকিং ও নিশ্চিতকরণ" : "চেকআউট ও ডেলিভারি তথ্য"}
-            </span>
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-700 block">
+                {isSubmitted ? "অর্ডার ট্র্যাকিং ও নিশ্চিতকরণ" : "চেকআউট ও ডেলিভারি তথ্য"}
+              </span>
+              {displayScope && (
+                <span className="text-[10px] font-medium text-slate-500 block">
+                  {displayScope === "fresh"
+                    ? "তাজা কাঁচাবাজার ও মাছ-মাংস (আড়ত এক্সপ্রেস)"
+                    : "শুকনো বাজার, ফ্রোজেন ও ওষুধ (গোডাউন স্টক)"}
+                </span>
+              )}
+            </div>
           </div>
           <button
             type="button"
-            onClick={closeCheckout}
+            onClick={handleCloseModal}
             className="size-8 flex items-center justify-center rounded-sm text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
             aria-label="Close"
           >
@@ -133,7 +255,7 @@ export function CheckoutModal() {
                 <div>
                   <span className="text-slate-500 block text-[11px]">ডেলিভারি পদ্ধতি:</span>
                   <span className="font-bold text-slate-900 flex items-center gap-1.5 mt-0.5">
-                    {deliveryType === "express" ? (
+                    {effectiveDeliveryType === "express" ? (
                       <>
                         <span className="size-2 rounded-full bg-orange-500 animate-pulse" />
                         <span>Express (৩০-৪৫ মিনিট)</span>
@@ -141,7 +263,7 @@ export function CheckoutModal() {
                     ) : (
                       <>
                         <span className="size-2 rounded-full bg-emerald-500" />
-                        <span>Standard ({simulatedTime === "post3pm" ? "আগামীকাল ৪-৫টা" : "আজ ৪-৫টা"})</span>
+                        <span>Standard ({isPost3PM ? "আগামীকাল ৪-৫টা" : "আজ ৪-৫টা"})</span>
                       </>
                     )}
                   </span>
@@ -149,16 +271,16 @@ export function CheckoutModal() {
                 <div className="text-right">
                   <span className="text-slate-500 block text-[11px]">মোট বিল:</span>
                   <span className="text-sm font-extrabold text-emerald-700">
-                    ৳{cartTotal}
+                    ৳{effectiveTotal}
                   </span>
                 </div>
               </div>
 
-              {hasPrescriptionRequiredItems && prescriptionFile && (
+              {scopedHasRx && activeScope !== "fresh" && prescriptionFile && (
                 <div className="p-2.5 rounded-sm bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center justify-between">
                   <span className="flex items-center gap-1.5 font-medium">
                     <FileText className="size-3.5 text-emerald-600" />
-                    প্রেসক্রিপশন সংযুক্ত: {prescriptionFile}
+                    প্রেসক্রিপশন সংযুক্ত হয়েছে
                   </span>
                   <span className="text-[10px] font-bold text-emerald-700">যাচাইকৃত</span>
                 </div>
@@ -280,7 +402,7 @@ export function CheckoutModal() {
                   size="lg"
                   className="w-full h-11 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm rounded-sm shadow-xs cursor-pointer flex items-center justify-center gap-2"
                 >
-                  <span>অর্ডার নিশ্চিত করুন (৳{cartTotal})</span>
+                  <span>অর্ডার নিশ্চিত করুন (৳{effectiveTotal})</span>
                   <ArrowRight className="size-4" />
                 </Button>
               </div>
@@ -316,7 +438,7 @@ export function CheckoutModal() {
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-slate-500 font-medium">প্রত্যাশিত ডেলিভারি সময়:</span>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-xs bg-emerald-100 text-emerald-800">
-                    {deliveryType === "express" ? "Express ৩০-৪৫ মিনিট" : "Standard ব্যাচ"}
+                    {shownDeliveryType === "express" ? "Express ৩০-৪৫ মিনিট" : "Standard ব্যাচ"}
                   </span>
                 </div>
                 <div className="text-sm font-bold text-slate-900 flex items-center gap-1.5 mt-0.5">
@@ -337,7 +459,7 @@ export function CheckoutModal() {
                       <span>ক্যাশ অন ডেলিভারি (Cash on Delivery)</span>
                     </span>
                     <span className="text-xs font-black text-emerald-800">
-                      মোট বিল: ৳{cartTotal}
+                      মোট বিল: ৳{displayTotal}
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-600 leading-relaxed">
@@ -368,7 +490,7 @@ export function CheckoutModal() {
                     <div className="p-2.5 rounded-sm bg-white border border-pink-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div>
                         <span className="text-[10px] text-slate-500 block">প্রদেয় মোট টাকা:</span>
-                        <span className="text-base font-extrabold text-pink-700">৳{cartTotal}</span>
+                        <span className="text-base font-extrabold text-pink-700">৳{displayTotal}</span>
                       </div>
                       <div className="flex items-center gap-2">
                         <div className="text-left sm:text-right">
@@ -419,7 +541,7 @@ export function CheckoutModal() {
                       </div>
                       <ol className="list-decimal pl-4 space-y-1 text-slate-700 leading-relaxed font-normal">
                         <li>
-                          গ্রাহককে যেকোনো ডিজিটাল ওয়ালেট (bKash, Nagad, Upay) থেকে মোট <strong>৳{cartTotal}</strong> টাকা সেন্ড মানি বা পেমেন্ট করতে হবে।
+                          গ্রাহককে যেকোনো ডিজিটাল ওয়ালেট (bKash, Nagad, Upay) থেকে মোট <strong>৳{displayTotal}</strong> টাকা সেন্ড মানি বা পেমেন্ট করতে হবে।
                         </li>
                         <li>
                           টাকা পাঠানোর সময় <strong>রেফারেন্সে (Reference)</strong> অবশ্যই আপনার অর্ডার আইডি <strong>({generatedOrderId})</strong> যুক্ত করতে হবে।
@@ -436,10 +558,10 @@ export function CheckoutModal() {
               {/* Close Button */}
               <div className="pt-2">
                 <Button
-                  onClick={handleFinish}
+                  onClick={handleCloseModal}
                   className="w-full h-10 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-sm cursor-pointer"
                 >
-                  হোমপেজে ফিরে যান
+                  বন্ধ করুন
                 </Button>
               </div>
 

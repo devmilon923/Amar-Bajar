@@ -5,9 +5,6 @@ import {
   BazarItem,
   PharmacyItem,
   GroceryProduct,
-  BAZAR_ITEMS,
-  PHARMACY_ITEMS,
-  ALL_GROCERY_PRODUCTS,
   GAS_BRANDS,
 } from "@/lib/data/products";
 
@@ -40,7 +37,6 @@ export interface GasCartItem {
 }
 
 export type DeliveryType = "standard" | "express";
-export type SimulatedTimeOfDay = "day" | "post3pm" | "post8pm";
 
 interface CartContextType {
   items: CartItem[];
@@ -50,9 +46,10 @@ interface CartContextType {
   cartTotal: number;
   isCartOpen: boolean;
   isCheckoutOpen: boolean;
+  checkoutScope: "fresh" | "frozen" | null;
   openCart: () => void;
   closeCart: () => void;
-  openCheckout: () => void;
+  openCheckout: (scope?: "fresh" | "frozen") => void;
   closeCheckout: () => void;
   addItem: (
     product: CartItem | BazarItem | PharmacyItem | GroceryProduct,
@@ -87,8 +84,8 @@ interface CartContextType {
   hasGasItem: boolean;
   deliveryType: DeliveryType;
   setDeliveryType: (type: DeliveryType) => void;
-  simulatedTime: SimulatedTimeOfDay;
-  setSimulatedTime: (time: SimulatedTimeOfDay) => void;
+  isPost3PM: boolean;
+  isNightCutoff: boolean;
   // Modal controls for Track 1 Custom Quote and Track 2 Gas Standalone
   isPrescriptionModalOpen: boolean;
   openPrescriptionModal: () => void;
@@ -129,51 +126,13 @@ interface CartContextType {
 
 const CartContext = React.createContext<CartContextType | undefined>(undefined);
 
-// Initial 3 realistic items for demo (1 Fresh vegetable, 1 Staple, 1 Prescription item)
-const INITIAL_DEMO_ITEMS: CartItem[] = [
-  {
-    id: "b1",
-    name: "Fresh Red Potato",
-    bengaliName: "নতুন গোল আলু (লাল)",
-    unit: "১ কেজি",
-    price: 45,
-    originalPrice: 55,
-    image: "/products/potato.svg",
-    quantity: 2,
-    productType: "grocery",
-    isFresh: true,
-  },
-  {
-    id: "b3",
-    name: "Pure Fortified Soyabean Oil",
-    bengaliName: "রূপচাঁদা ফর্টিফাইড সয়াবিন তেল",
-    unit: "৫ লিটার বোতল",
-    price: 890,
-    originalPrice: 940,
-    image: "/products/oil.svg",
-    quantity: 1,
-    productType: "grocery",
-    isFresh: false,
-  },
-  {
-    id: "p5",
-    name: "D-Rise 40000",
-    bengaliName: "D-Rise 40000 (ভিটামিন ডি৩)",
-    unit: "৪ পিস",
-    price: 180,
-    originalPrice: 200,
-    image: "/products/drise.svg",
-    quantity: 1,
-    productType: "medicine",
-    prescriptionRequired: true,
-    prescriptionFile: null, // Allow user to upload prescription for this specific medicine
-  },
-];
-
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [items, setItems] = React.useState<CartItem[]>(INITIAL_DEMO_ITEMS);
+  const [items, setItems] = React.useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = React.useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = React.useState(false);
+  const [checkoutScope, setCheckoutScope] = React.useState<
+    "fresh" | "frozen" | null
+  >(null);
   const [isPrescriptionModalOpen, setIsPrescriptionModalOpen] =
     React.useState(false);
   const [isGasModalOpen, setIsGasModalOpen] = React.useState(false);
@@ -187,26 +146,30 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     type: "refill",
   });
   const [prescriptionFile, setPrescriptionFile] = React.useState<string | null>(
-    "rx_prescription_demo.jpg",
+    null,
   );
   const [deliveryType, setDeliveryType] =
     React.useState<DeliveryType>("express");
-  const [simulatedTime, setSimulatedTime] =
-    React.useState<SimulatedTimeOfDay>("day");
+  const [isPost3PM, setIsPost3PM] = React.useState(false);
+  const [isNightCutoff, setIsNightCutoff] = React.useState(false);
   const [lastPlacedOrder, setLastPlacedOrder] = React.useState<any | null>(
     null,
   );
 
-  // Standalone Gas item in Cart/Bag
-  const [gasItem, setGasItem] = React.useState<GasCartItem | null>({
-    brandId: "bashundhara",
-    brandName: "বসুন্ধরা",
-    fullName: "বসুন্ধরা এলপি গ্যাস",
-    size: "12kg",
-    type: "refill",
-    price: 1450,
-    image: "/products/gas-bashundhara.svg",
-  });
+  // Sync delivery & wet-market guardrails to current local wall-clock time
+  React.useEffect(() => {
+    const syncRealTime = () => {
+      const hour = new Date().getHours();
+      setIsPost3PM(hour >= 15);
+      setIsNightCutoff(hour >= 20 || hour < 8);
+    };
+    syncRealTime();
+    const timer = window.setInterval(syncRealTime, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  // Standalone Gas item in Cart/Bag (initially empty)
+  const [gasItem, setGasItem] = React.useState<GasCartItem | null>(null);
 
   const addGasItem = (
     brandId: string,
@@ -288,23 +251,21 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     );
   }, [items]);
 
-  // Automatic delivery enforcement rule: If cart contains Fresh items, force Express delivery
-  React.useEffect(() => {
-    if (hasFreshItems && deliveryType !== "express") {
-      setDeliveryType("express");
-    }
-  }, [hasFreshItems, deliveryType]);
-
-  const deliveryFee = deliveryType === "express" ? 60 : 35;
+  const deliveryFee =
+    hasFreshItems || deliveryType === "express" ? 60 : 35;
   const cartTotal = cartSubtotal + (items.length > 0 ? deliveryFee : 0);
 
   const openCart = () => setIsCartOpen(true);
   const closeCart = () => setIsCartOpen(false);
-  const openCheckout = () => {
+  const openCheckout = (scope?: "fresh" | "frozen") => {
     setIsCartOpen(false);
+    setCheckoutScope(scope === "fresh" || scope === "frozen" ? scope : null);
     setIsCheckoutOpen(true);
   };
-  const closeCheckout = () => setIsCheckoutOpen(false);
+  const closeCheckout = () => {
+    setIsCheckoutOpen(false);
+    setCheckoutScope(null);
+  };
 
   const openPrescriptionModal = () => setIsPrescriptionModalOpen(true);
   const closePrescriptionModal = () => setIsPrescriptionModalOpen(false);
@@ -428,6 +389,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         cartTotal,
         isCartOpen,
         isCheckoutOpen,
+        checkoutScope,
         openCart,
         closeCart,
         openCheckout,
@@ -456,8 +418,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         hasGasItem,
         deliveryType,
         setDeliveryType,
-        simulatedTime,
-        setSimulatedTime,
+        isPost3PM,
+        isNightCutoff,
         isPrescriptionModalOpen,
         openPrescriptionModal,
         closePrescriptionModal,

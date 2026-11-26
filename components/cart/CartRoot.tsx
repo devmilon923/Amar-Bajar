@@ -7,7 +7,6 @@ import { CheckoutModal } from "./CheckoutModal";
 import { MobileCartFloatingBar } from "./MobileCartFloatingBar";
 import { PrescriptionOrderModal } from "@/components/pharmacy/PrescriptionOrderModal";
 import { GasCheckoutModal } from "@/components/gas/GasCheckoutModal";
-import { DemoTimeSwitcher } from "@/components/ui/DemoTimeSwitcher";
 
 function CartModalsContainer() {
   const { isPrescriptionModalOpen, closePrescriptionModal } = useCart();
@@ -22,7 +21,6 @@ function CartModalsContainer() {
         onClose={closePrescriptionModal}
       />
       <GasCheckoutModal />
-      <DemoTimeSwitcher />
     </>
   );
 }

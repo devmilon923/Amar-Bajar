@@ -42,7 +42,8 @@ export function CartDrawer() {
     hasFreshItems,
     deliveryType,
     setDeliveryType,
-    simulatedTime,
+    isPost3PM,
+    isNightCutoff,
   } = useCart();
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
@@ -71,15 +72,14 @@ export function CartDrawer() {
     setPrescriptionFile("prescribed_rx_sample.jpg");
   };
 
-  const hasFreshItemsBlockedByNight = simulatedTime === "post8pm" && hasFreshItems;
+  const hasFreshItemsBlockedByNight = isNightCutoff && hasFreshItems;
   const canProceedToCheckout =
     items.length > 0 && !hasMissingPrescriptions && !hasFreshItemsBlockedByNight;
 
   // Determine standard delivery slot text based on time guardrail
-  const standardSlotText =
-    simulatedTime === "post3pm"
-      ? "আগামীকাল বিকেল ৪টা – ৫টা স্লট"
-      : "আজ বিকেল ৪টা – ৫টা ডেলিভারি (বিকেল ৩টার আগের অর্ডার)";
+  const standardSlotText = isPost3PM
+    ? "আগামীকাল বিকেল ৪টা – ৫টা স্লট"
+    : "আজ বিকেল ৪টা – ৫টা ডেলিভারি (বিকেল ৩টার আগের অর্ডার)";
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden">
@@ -479,7 +479,7 @@ export function CartDrawer() {
               {/* Checkout Trigger */}
               <Button
                 size="lg"
-                onClick={openCheckout}
+                onClick={() => openCheckout()}
                 disabled={!canProceedToCheckout}
                 className={`w-full h-11 text-xs sm:text-sm font-bold rounded-sm shadow-xs transition-all duration-150 cursor-pointer flex items-center justify-center gap-2 ${
                   !canProceedToCheckout

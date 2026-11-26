@@ -2,11 +2,11 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Search, ChevronRight, ArrowLeft, UploadCloud, Check, FileText } from "lucide-react";
+import { Search, ChevronRight, ArrowLeft, UploadCloud, FileText } from "lucide-react";
 import { Navbar } from "@/components/navbar/Navbar";
 import { MobileBottomNav } from "@/components/navbar/MobileBottomNav";
 import { Footer } from "@/components/landing/Footer";
-import { PHARMACY_ITEMS, PharmacyItem } from "@/lib/data/products";
+import { ALL_GROCERY_PRODUCTS, GroceryProduct } from "@/lib/data/products";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductDetailsModal } from "@/components/product/ProductDetailsModal";
@@ -16,38 +16,48 @@ export default function PharmacyCatalogPage() {
   const { addItem, decrementItem, items, openPrescriptionModal } = useCart();
   const [searchQuery, setSearchQuery] = React.useState("");
   const [filterType, setFilterType] = React.useState<"all" | "otc" | "prescription">("all");
-  const [selectedDetailItem, setSelectedDetailItem] = React.useState<PharmacyItem | null>(null);
+  const [selectedDetailItem, setSelectedDetailItem] = React.useState<GroceryProduct | null>(null);
   const [toastMessage, setToastMessage] = React.useState<string | null>(null);
+
+  const medicineProducts = React.useMemo(
+    () =>
+      ALL_GROCERY_PRODUCTS.filter(
+        (p) => p.category === "Medicine & Healthcare",
+      ),
+    [],
+  );
 
   const getItemCount = (id: string) => {
     return items.find((i) => i.id === id)?.quantity || 0;
   };
 
-  const filteredItems = PHARMACY_ITEMS.filter((item) => {
+  const filteredItems = medicineProducts.filter((item) => {
+    const isRx = item.OTC === true || item.prescriptionRequired === true;
     const matchesFilter =
       filterType === "all"
         ? true
         : filterType === "otc"
-        ? !item.prescriptionRequired
-        : item.prescriptionRequired;
+        ? !isRx
+        : isRx;
 
+    const query = searchQuery.trim().toLowerCase();
     const matchesSearch =
-      searchQuery.trim() === ""
+      query === ""
         ? true
-        : item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          item.generic.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          item.manufacturer.toLowerCase().includes(searchQuery.toLowerCase());
+        : item.name.toLowerCase().includes(query) ||
+          (item.generic ?? "").toLowerCase().includes(query) ||
+          (item.manufacturer ?? "").toLowerCase().includes(query);
 
     return matchesFilter && matchesSearch;
   });
 
-  const handleAdd = (item: PharmacyItem) => {
+  const handleAdd = (item: GroceryProduct) => {
     addItem(item, "medicine");
     setToastMessage(`"${item.name}" কার্টে যোগ করা হয়েছে।`);
     setTimeout(() => setToastMessage(null), 2500);
   };
 
-  const handleDecrement = (item: PharmacyItem) => {
+  const handleDecrement = (item: GroceryProduct) => {
     decrementItem(item.id);
   };
 
@@ -144,7 +154,7 @@ export default function PharmacyCatalogPage() {
                       : "bg-slate-100 hover:bg-slate-200 text-slate-700"
                   }`}
                 >
-                  Medicine & Healthcare (সকল ওষুধ - {PHARMACY_ITEMS.length})
+                  Medicine & Healthcare (সকল ওষুধ - {medicineProducts.length})
                 </button>
                 <button
                   type="button"

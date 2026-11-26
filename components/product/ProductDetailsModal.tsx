@@ -51,7 +51,7 @@ export function ProductDetailsModal({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
-  const { simulatedTime } = useCart();
+  const { isNightCutoff } = useCart();
 
   if (!isOpen || !product) return null;
 
@@ -79,9 +79,8 @@ export function ProductDetailsModal({
     p.useCases ||
     "দৈনন্দিন পরিবারের পুষ্টি ও বিশুদ্ধতার নিশ্চয়তাসহ বাছাইকৃত আসল পণ্য।";
 
-  // Time & Stock Guardrail: Post 8 PM, fresh items (vegetables, fresh meat/fish) are closed
-  const isMarketClosed =
-    simulatedTime === "post8pm" && productTypeEnum === "fresh";
+  // Time & Stock Guardrail: Post 8 PM - 8 AM, fresh items (vegetables, fresh meat/fish) are closed
+  const isMarketClosed = isNightCutoff && productTypeEnum === "fresh";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5">

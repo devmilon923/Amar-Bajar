@@ -2,9 +2,27 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { Plus, Minus, ChevronRight, Moon, AlertCircle } from "lucide-react";
+import { Plus, Minus, Moon } from "lucide-react";
 import { BazarItem, PharmacyItem, GroceryProduct } from "@/lib/data/products";
 import { useCart } from "@/components/cart/CartContext";
+
+type ProductView = {
+  name?: string;
+  bengaliName?: string;
+  category?: string;
+  unit?: string;
+  salePrice?: number;
+  regularPrice?: number;
+  price?: number;
+  originalPrice?: number;
+  productType?: "fresh" | "frozen";
+  isFresh?: boolean;
+  inStock?: boolean;
+  stock?: boolean;
+  OTC?: boolean;
+  prescriptionRequired?: boolean;
+  image?: string;
+};
 
 export interface UnifiedProductCardProps {
   product: GroceryProduct | BazarItem | PharmacyItem;
@@ -23,10 +41,10 @@ export function ProductCard({
   onDecrement,
   onOpenDetails,
 }: UnifiedProductCardProps) {
-  const { simulatedTime } = useCart();
+  const { isNightCutoff } = useCart();
 
   // Extract all fields adhering strictly to the product schema
-  const p = product as any;
+  const p = product as ProductView;
   const name: string = p.name || "";
   const bengaliName: string = p.bengaliName || p.name || "";
   const category: string =
@@ -36,17 +54,17 @@ export function ProductCard({
       : "Grocery & Staples");
   const unit: string = p.unit || "pis";
   const salePrice: number =
-    typeof p.salePrice === "number" ? p.salePrice : p.price;
+    typeof p.salePrice === "number" ? p.salePrice : (p.price ?? 0);
   const regularPrice: number | undefined =
     typeof p.regularPrice === "number" ? p.regularPrice : p.originalPrice;
   const productTypeEnum: "fresh" | "frozen" =
     p.productType || (p.isFresh ? "fresh" : "frozen");
   const inStock: boolean = p.inStock !== false && p.stock !== false;
   const isOTC: boolean = p.OTC === true || p.prescriptionRequired === true;
+  const imageSrc: string = p.image || "/products/potato.svg";
 
-  // Time & Stock Guardrail: Post 8 PM, fresh items (vegetables, fresh meat/fish) are closed
-  const isMarketClosed =
-    simulatedTime === "post8pm" && productTypeEnum === "fresh";
+  // Time & Stock Guardrail: Post 8 PM - 8 AM, fresh items (vegetables, fresh meat/fish) are closed
+  const isMarketClosed = isNightCutoff && productTypeEnum === "fresh";
 
   return (
     <div
@@ -64,27 +82,31 @@ export function ProductCard({
           title="বিস্তারিত দেখতে ক্লিক করুন"
         >
           <Image
-            src={p.image}
+            src={imageSrc}
             alt={name}
             width={180}
             height={180}
             className="size-full object-contain group-hover/img:scale-105 transition-transform duration-150 select-none"
           />
 
-          {/* Schema Badges: fresh vs frozen */}
+          {/* Schema Badges: fresh vs frozen (clean minimal pill on mobile, descriptive on sm+) */}
           <div className="absolute top-2 left-2 flex flex-col gap-1 z-10">
             {productTypeEnum === "fresh" && !isMarketClosed && (
-              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-xs bg-emerald-100 text-emerald-800 border border-emerald-200/80 shadow-2xs">
-                🥬 fresh (আড়ত)
+              <span className="inline-flex items-center gap-1 text-[9px] font-semibold px-1.5 py-0.5 rounded-xs bg-white/95 text-emerald-800 border border-emerald-200/80 shadow-2xs">
+                <span className="size-1.5 rounded-full bg-emerald-500 shrink-0" />
+                <span>fresh</span>
+                <span className="hidden sm:inline text-emerald-700/90">(আড়ত)</span>
               </span>
             )}
             {productTypeEnum === "frozen" && (
-              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-xs bg-sky-100 text-sky-800 border border-sky-200/80 shadow-2xs">
-                ❄️ frozen (গোডাউন)
+              <span className="inline-flex items-center gap-1 text-[9px] font-semibold px-1.5 py-0.5 rounded-xs bg-white/95 text-sky-800 border border-sky-200/80 shadow-2xs">
+                <span className="size-1.5 rounded-full bg-sky-500 shrink-0" />
+                <span>frozen</span>
+                <span className="hidden sm:inline text-sky-700/90">(গোডাউন)</span>
               </span>
             )}
             {isOTC && (
-              <span className="text-[8px] font-bold px-1.5 py-0.2 rounded-xs bg-amber-100 text-amber-900 border border-amber-200 shadow-2xs">
+              <span className="hidden sm:inline-block text-[8px] font-bold px-1.5 py-0.2 rounded-xs bg-amber-100 text-amber-900 border border-amber-200 shadow-2xs">
                 Rx প্রেসক্রিপশন
               </span>
             )}
@@ -112,32 +134,27 @@ export function ProductCard({
           )}
         </div>
 
-        {/* 2. Content Body: Category, Unit, Title */}
-        <div className="p-3 sm:p-3.5 pb-0">
-          {/* Category Tag & Unit (Same Row) */}
-          <div className="flex items-center justify-between text-[10px] font-semibold text-slate-500 mb-1">
-            <span className="text-emerald-700 font-bold truncate max-w-[65%]">
-              {category}
-            </span>
-            <span className="bg-slate-100 text-slate-600 px-1.5 py-0.2 rounded-xs font-mono font-bold">
-              {unit}
-            </span>
+        {/* 2. Content Body: Compact essentials on mobile, category & Bengali subtitle on sm+ */}
+        <div className="p-2.5 sm:p-3.5 pb-0">
+          {/* Category Tag (Desktop/Tablet only so mobile cards stay clean) */}
+          <div className="hidden sm:block text-[10px] font-semibold text-emerald-700 truncate mb-1">
+            {category}
           </div>
 
-          {/* Schema Product Name */}
+          {/* Schema Product Name (Uniform 2-line box on mobile for aligned grid rows) */}
           <h3
             onClick={onOpenDetails}
-            className="text-xs sm:text-sm font-bold text-slate-900 line-clamp-1 leading-snug group-hover:text-emerald-700 transition-colors cursor-pointer"
+            className="text-xs sm:text-sm font-semibold sm:font-bold text-slate-900 line-clamp-2 sm:line-clamp-1 min-h-[32px] sm:min-h-0 leading-snug group-hover:text-emerald-700 transition-colors cursor-pointer"
             title={name}
           >
             {name}
           </h3>
 
-          {/* Bengali Sub-name */}
+          {/* Bengali Sub-name (Hidden on narrow mobile cards; full info shown in Details modal) */}
           {bengaliName && bengaliName !== name && (
             <span
               onClick={onOpenDetails}
-              className="text-[11px] text-slate-500 block truncate mt-0.5 cursor-pointer"
+              className="hidden sm:block text-[11px] text-slate-500 truncate mt-0.5 cursor-pointer"
               title={bengaliName}
             >
               {bengaliName}
@@ -146,15 +163,18 @@ export function ProductCard({
         </div>
       </div>
 
-      {/* 3. Footer: SalePrice, RegularPrice & Primary Add Stepper */}
-      <div className="p-3 sm:p-3.5 pt-2 mt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-        <div>
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">
+      {/* 3. Footer: Price/Unit & Action Button */}
+      <div className="p-2.5 sm:p-3.5 pt-2 mt-2 border-t border-slate-100 flex items-center justify-between gap-1.5 sm:gap-2">
+        <div className="min-w-0">
+          <div className="flex items-baseline gap-1 sm:gap-1.5 flex-wrap">
+            <span className="text-[13px] sm:text-[15px] font-bold sm:font-extrabold text-slate-900 leading-tight tabular-nums">
               ৳{salePrice}
+              <span className="text-[10px] sm:text-[11px] font-medium text-slate-500">
+                /{unit}
+              </span>
             </span>
             {regularPrice && regularPrice > salePrice && (
-              <span className="text-[10px] sm:text-[11px] text-slate-400 line-through">
+              <span className="text-[10px] sm:text-[11px] text-slate-400 line-through tabular-nums">
                 ৳{regularPrice}
               </span>
             )}
@@ -166,7 +186,7 @@ export function ProductCard({
           <button
             type="button"
             disabled
-            className="h-7.5 px-2 rounded-sm bg-slate-100 text-slate-400 border border-slate-200 text-[10px] font-bold cursor-not-allowed shrink-0"
+            className="h-7 sm:h-7.5 px-2 rounded-sm bg-slate-100 text-slate-400 border border-slate-200 text-[10px] font-bold cursor-not-allowed shrink-0"
             title="রাত ৮টার পর তাজা কাঁচাবাজারের আড়ত বন্ধ থাকে"
           >
             আড়ত বন্ধ
@@ -175,7 +195,7 @@ export function ProductCard({
           <button
             type="button"
             disabled
-            className="h-7.5 px-2 rounded-sm bg-slate-100 text-slate-400 border border-slate-200 text-[10px] font-bold cursor-not-allowed shrink-0"
+            className="h-7 sm:h-7.5 px-2 rounded-sm bg-slate-100 text-slate-400 border border-slate-200 text-[10px] font-bold cursor-not-allowed shrink-0"
           >
             স্টক নেই
           </button>
@@ -183,10 +203,10 @@ export function ProductCard({
           <button
             type="button"
             onClick={onAdd}
-            className="h-7.5 px-2.5 rounded-sm bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all duration-150 cursor-pointer flex items-center gap-1 shadow-xs shrink-0"
+            className="h-7 sm:h-7.5 px-2 sm:px-2.5 rounded-sm bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] sm:text-xs font-semibold sm:font-bold transition-all duration-150 cursor-pointer flex items-center gap-1 shadow-xs shrink-0"
             aria-label="ব্যাগে যোগ করুন"
           >
-            <Plus className="size-3.5" />
+            <Plus className="size-3 sm:size-3.5" />
             <span>যোগ</span>
           </button>
         ) : (
@@ -194,18 +214,18 @@ export function ProductCard({
             <button
               type="button"
               onClick={onDecrement}
-              className="size-7.5 flex items-center justify-center hover:bg-emerald-700 transition-colors cursor-pointer"
+              className="size-7 sm:size-7.5 flex items-center justify-center hover:bg-emerald-700 transition-colors cursor-pointer"
               aria-label="Decrease quantity"
             >
               <Minus className="size-3" />
             </button>
-            <span className="px-1 text-xs font-bold min-w-[18px] text-center select-none">
+            <span className="px-1 text-xs font-bold min-w-[18px] text-center select-none tabular-nums">
               {count}
             </span>
             <button
               type="button"
               onClick={onAdd}
-              className="size-7.5 flex items-center justify-center hover:bg-emerald-700 transition-colors cursor-pointer"
+              className="size-7 sm:size-7.5 flex items-center justify-center hover:bg-emerald-700 transition-colors cursor-pointer"
               aria-label="Increase quantity"
             >
               <Plus className="size-3" />

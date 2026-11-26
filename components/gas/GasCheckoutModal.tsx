@@ -150,14 +150,14 @@ export function GasCheckoutModal() {
                   <button
                     type="button"
                     onClick={() => setGasParams((prev) => ({ ...prev, size: "12kg" }))}
-                    className={`p-2.5 rounded-sm border text-xs font-bold cursor-pointer transition-all flex flex-col items-center justify-center ${
+                    className={`p-2.5 rounded-sm border text-xs font-semibold cursor-pointer transition-all flex flex-col items-center justify-center ${
                       gasParams.size === "12kg"
-                        ? "border-orange-600 bg-orange-600 text-white shadow-xs"
-                        : "border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700"
+                        ? "border-orange-400/80 bg-orange-50/50 text-slate-900"
+                        : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                     }`}
                   >
                     <span>১২ কেজি স্ট্যান্ডার্ড</span>
-                    <span className={`text-[10px] mt-0.5 ${gasParams.size === "12kg" ? "text-orange-100" : "text-slate-400"}`}>
+                    <span className={`text-[10px] mt-0.5 ${gasParams.size === "12kg" ? "text-orange-700" : "text-slate-400"}`}>
                       পারিবারিক রান্নার জন্য
                     </span>
                   </button>
@@ -165,14 +165,14 @@ export function GasCheckoutModal() {
                   <button
                     type="button"
                     onClick={() => setGasParams((prev) => ({ ...prev, size: "35kg" }))}
-                    className={`p-2.5 rounded-sm border text-xs font-bold cursor-pointer transition-all flex flex-col items-center justify-center ${
+                    className={`p-2.5 rounded-sm border text-xs font-semibold cursor-pointer transition-all flex flex-col items-center justify-center ${
                       gasParams.size === "35kg"
-                        ? "border-orange-600 bg-orange-600 text-white shadow-xs"
-                        : "border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700"
+                        ? "border-orange-400/80 bg-orange-50/50 text-slate-900"
+                        : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                     }`}
                   >
                     <span>৩৫ কেজি কমার্শিয়াল</span>
-                    <span className={`text-[10px] mt-0.5 ${gasParams.size === "35kg" ? "text-orange-100" : "text-slate-400"}`}>
+                    <span className={`text-[10px] mt-0.5 ${gasParams.size === "35kg" ? "text-orange-700" : "text-slate-400"}`}>
                       রেস্তোরাঁ ও বড় পরিবারের
                     </span>
                   </button>
@@ -189,12 +189,12 @@ export function GasCheckoutModal() {
                     onClick={() => setGasParams((prev) => ({ ...prev, type: "refill" }))}
                     className={`p-2.5 rounded-sm border cursor-pointer select-none text-xs transition-all ${
                       gasParams.type === "refill"
-                        ? "border-emerald-600 bg-emerald-50/50 text-slate-900 font-bold shadow-2xs"
-                        : "border-slate-200 bg-white text-slate-600"
+                        ? "border-emerald-500/70 bg-emerald-50/25 text-slate-900 font-semibold"
+                        : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
                     }`}
                   >
                     <div className="flex items-center justify-between mb-0.5">
-                      <span className="font-bold">খালি সিলিন্ডার দিয়ে রিফিল</span>
+                      <span className="font-semibold">খালি সিলিন্ডার দিয়ে রিফিল</span>
                       <RotateCcw className="size-3 text-orange-600" />
                     </div>
                     <span className="text-[10px] text-slate-500 block">
@@ -206,8 +206,8 @@ export function GasCheckoutModal() {
                     onClick={() => setGasParams((prev) => ({ ...prev, type: "new" }))}
                     className={`p-2.5 rounded-sm border cursor-pointer select-none text-xs transition-all ${
                       gasParams.type === "new"
-                        ? "border-emerald-600 bg-emerald-50/50 text-slate-900 font-bold shadow-2xs"
-                        : "border-slate-200 bg-white text-slate-600"
+                        ? "border-emerald-500/70 bg-emerald-50/25 text-slate-900 font-semibold"
+                        : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
                     }`}
                   >
                     <div className="flex items-center justify-between mb-0.5">

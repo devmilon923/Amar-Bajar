@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { BAZAR_ITEMS, BazarItem } from "@/lib/data/products";
+import { ALL_GROCERY_PRODUCTS, GroceryProduct } from "@/lib/data/products";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductDetailsModal } from "@/components/product/ProductDetailsModal";
@@ -15,25 +15,32 @@ interface BazarSectionProps {
 
 export function BazarSection({ onAddToCart }: BazarSectionProps) {
   const { addItem, decrementItem, items } = useCart();
-  const [selectedDetailItem, setSelectedDetailItem] = React.useState<BazarItem | null>(null);
+  const [selectedDetailItem, setSelectedDetailItem] =
+    React.useState<GroceryProduct | null>(null);
 
-  // Landing page displays the top 10 most-selling products (2 rows of 5)
-  const displayItems = BAZAR_ITEMS.slice(0, 10);
+  // Landing page displays the top 10 grocery products adhering strictly to schema
+  const displayItems = React.useMemo(
+    () =>
+      ALL_GROCERY_PRODUCTS.filter(
+        (p) => p.category !== "Medicine & Healthcare",
+      ).slice(0, 10),
+    [],
+  );
 
   const getItemCount = (id: string) => {
     return items.find((i) => i.id === id)?.quantity || 0;
   };
 
-  const handleAdd = (item: BazarItem) => {
+  const handleAdd = (item: GroceryProduct) => {
     addItem(item, "grocery");
     onAddToCart?.({
       id: item.id,
-      title: `${item.bengaliName} (${item.unit})`,
-      price: item.price,
+      title: `${item.bengaliName || item.name} (${item.unit})`,
+      price: item.salePrice,
     });
   };
 
-  const handleDecrement = (item: BazarItem) => {
+  const handleDecrement = (item: GroceryProduct) => {
     decrementItem(item.id);
   };
 

@@ -105,14 +105,14 @@ export function GasBookingSection({ onDirectGasOrder }: GasBookingSectionProps) 
                         key={brand.id}
                         type="button"
                         onClick={() => setSelectedBrand(brand)}
-                        className={`h-11 px-3 rounded-sm border text-xs font-bold transition-all duration-150 cursor-pointer flex flex-col items-center justify-center ${
+                        className={`h-11 px-3 rounded-sm border text-xs transition-all duration-150 cursor-pointer flex flex-col items-center justify-center ${
                           isSelected
-                            ? "bg-orange-600 text-white border-orange-600 shadow-xs"
-                            : "bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200"
+                            ? "bg-orange-50/50 text-slate-900 border-orange-400/80 font-semibold"
+                            : "bg-white hover:bg-slate-50 text-slate-700 border-slate-200 font-medium"
                         }`}
                       >
                         <span>{brand.name}</span>
-                        <span className={`text-[10px] ${isSelected ? "text-orange-100" : "text-slate-400"}`}>
+                        <span className={`text-[10px] tabular-nums ${isSelected ? "text-orange-700 font-semibold" : "text-slate-400"}`}>
                           ৳{bPrice.toLocaleString()}
                         </span>
                       </button>
@@ -132,15 +132,15 @@ export function GasBookingSection({ onDirectGasOrder }: GasBookingSectionProps) 
                 <div className="grid grid-cols-2 gap-2.5">
                   <div
                     onClick={() => setSelectedSize("12kg")}
-                    className={`p-3 rounded-sm border cursor-pointer select-none transition-all ${
+                    className={`p-3 rounded-sm border cursor-pointer select-none transition-all duration-150 ${
                       selectedSize === "12kg"
-                        ? "border-2 border-orange-600 bg-orange-50/40 text-slate-900 font-bold shadow-2xs"
+                        ? "border-orange-400/80 bg-orange-50/35 text-slate-900"
                         : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
                     }`}
                   >
                     <div className="flex items-center justify-between mb-0.5">
-                      <span className="text-xs font-bold">১২ কেজি স্ট্যান্ডার্ড</span>
-                      <span className="text-[10px] text-orange-700 font-semibold">পারিবারিক</span>
+                      <span className="text-xs font-semibold text-slate-900">১২ কেজি স্ট্যান্ডার্ড</span>
+                      <span className="text-[10px] text-orange-700 font-medium">পারিবারিক</span>
                     </div>
                     <span className="text-[11px] text-slate-500 block">
                       বাসাবাড়ির নিয়মিত রান্নার জন্য আদর্শ
@@ -149,15 +149,15 @@ export function GasBookingSection({ onDirectGasOrder }: GasBookingSectionProps) 
 
                   <div
                     onClick={() => setSelectedSize("35kg")}
-                    className={`p-3 rounded-sm border cursor-pointer select-none transition-all ${
+                    className={`p-3 rounded-sm border cursor-pointer select-none transition-all duration-150 ${
                       selectedSize === "35kg"
-                        ? "border-2 border-orange-600 bg-orange-50/40 text-slate-900 font-bold shadow-2xs"
+                        ? "border-orange-400/80 bg-orange-50/35 text-slate-900"
                         : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
                     }`}
                   >
                     <div className="flex items-center justify-between mb-0.5">
-                      <span className="text-xs font-bold">৩৫ কেজি কমার্শিয়াল</span>
-                      <span className="text-[10px] text-orange-700 font-semibold">ভারী সিলিন্ডার</span>
+                      <span className="text-xs font-semibold text-slate-900">৩৫ কেজি কমার্শিয়াল</span>
+                      <span className="text-[10px] text-orange-700 font-medium">ভারী সিলিন্ডার</span>
                     </div>
                     <span className="text-[11px] text-slate-500 block">
                       রেস্তোরাঁ ও যৌথ পরিবারের রান্নার জন্য
@@ -184,12 +184,12 @@ export function GasBookingSection({ onDirectGasOrder }: GasBookingSectionProps) 
                     onClick={() => setOrderType("refill")}
                     className={`p-3.5 rounded-sm border cursor-pointer transition-all duration-150 select-none ${
                       orderType === "refill"
-                        ? "border-2 border-emerald-600 bg-emerald-50/20 shadow-xs"
-                        : "border border-slate-200 bg-white hover:border-slate-300"
+                        ? "border-emerald-500/70 bg-emerald-50/25"
+                        : "border-slate-200 bg-white hover:border-slate-300"
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs sm:text-sm font-bold text-slate-900">
+                      <span className="text-xs sm:text-sm font-semibold text-slate-900">
                         খালি সিলিন্ডার দিয়ে রিফিল
                       </span>
                       <span className={`size-3.5 rounded-full border flex items-center justify-center ${
@@ -201,7 +201,7 @@ export function GasBookingSection({ onDirectGasOrder }: GasBookingSectionProps) 
                     <p className="text-[11px] text-slate-500 leading-relaxed">
                       বাসায় যেকোনো ব্র্যান্ডের খালি সিলিন্ডার থাকলে তা বদলে ভর্তি সিলিন্ডার বুঝে নিন।
                     </p>
-                    <div className="mt-2 text-sm font-extrabold text-slate-900">
+                    <div className="mt-2 text-sm font-bold text-slate-900 tabular-nums">
                       ৳{sizePricing.refillPrice.toLocaleString()}
                     </div>
                   </div>
@@ -211,12 +211,12 @@ export function GasBookingSection({ onDirectGasOrder }: GasBookingSectionProps) 
                     onClick={() => setOrderType("new")}
                     className={`p-3.5 rounded-sm border cursor-pointer transition-all duration-150 select-none ${
                       orderType === "new"
-                        ? "border-2 border-emerald-600 bg-emerald-50/20 shadow-xs"
-                        : "border border-slate-200 bg-white hover:border-slate-300"
+                        ? "border-emerald-500/70 bg-emerald-50/25"
+                        : "border-slate-200 bg-white hover:border-slate-300"
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs sm:text-sm font-bold text-slate-900">
+                      <span className="text-xs sm:text-sm font-semibold text-slate-900">
                         নতুন প্যাকেজ (সিলিন্ডারসহ)
                       </span>
                       <span className={`size-3.5 rounded-full border flex items-center justify-center ${
@@ -228,7 +228,7 @@ export function GasBookingSection({ onDirectGasOrder }: GasBookingSectionProps) 
                     <p className="text-[11px] text-slate-500 leading-relaxed">
                       খালি সিলিন্ডার না থাকলে সম্পূর্ণ নতুন সিলিন্ডার বডি ও গ্যাস সংযোগ পাবেন।
                     </p>
-                    <div className="mt-2 text-sm font-extrabold text-slate-900">
+                    <div className="mt-2 text-sm font-bold text-slate-900 tabular-nums">
                       ৳{sizePricing.newPrice.toLocaleString()}
                     </div>
                   </div>

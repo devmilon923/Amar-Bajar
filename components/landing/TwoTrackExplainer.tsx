@@ -1,5 +1,6 @@
 import * as React from "react";
-import { ShoppingBag, Flame, CheckCircle2 } from "lucide-react";
+import Link from "next/link";
+import { ShoppingBag, Flame, CheckCircle2, ArrowRight } from "lucide-react";
 
 export function TwoTrackExplainer() {
   return (
@@ -16,24 +17,34 @@ export function TwoTrackExplainer() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Track 1: Combined Order */}
+            {/* Track 1: Grocery & Pharmacy Bag */}
             <div className="p-4 rounded-sm border border-emerald-200 bg-emerald-50/40 flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-2 mb-2">
-                  <div className="flex size-7 items-center justify-center rounded-sm bg-emerald-600 text-white">
+                  <div className="flex size-7 items-center justify-center rounded-sm bg-emerald-600 text-white shrink-0">
                     <ShoppingBag className="size-4" />
                   </div>
                   <h3 className="text-sm font-bold text-slate-900">
-                    ট্র্যাক ১: বাজার ও ওষুধ কম্বাইন্ড কার্ট (Combined Bag)
+                    ট্র্যাক ১: তাজা বাজার, গোডাউন ও ওষুধের ব্যাগ
                   </h3>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  শাকসবজি, তাজা মাছ, মাংস এবং প্রয়োজনীয় ওষুধ একই সাথে কার্টে যুক্ত করুন। একজন ডেডিকেটেড ডেলিভারি রাইডার উভয় শপ থেকে সংগ্রহ করে ১টি মাত্র ডেলিভারি ফিতে আপনার ঠিকানায় পৌঁছে দেবে।
+                  শাকসবজি, মাছ-মাংস, নিত্যপণ্য এবং প্রয়োজনীয় ওষুধ একই শপিং ব্যাগে গুছিয়ে রাখুন। তাজা আড়ত পণ্য এক্সপ্রেস ডেলিভারিতে এবং গোডাউন পণ্য ও ওষুধ আপনার পছন্দের স্লটে পৌঁছে দেওয়া হয়।
                 </p>
               </div>
-              <div className="mt-3 pt-2.5 border-t border-emerald-100 flex items-center gap-2 text-[11px] font-semibold text-emerald-800">
-                <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
-                <span>১টি কার্ট • ১টি বিলিং • ৩০-৪৫ মিনিট ডেলিভারি</span>
+              <div className="mt-3 pt-2.5 border-t border-emerald-100 flex flex-wrap items-center justify-between gap-2.5">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800">
+                  <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
+                  <span>এক পেজেই সব প্যাকেজ</span>
+                </span>
+                <Link
+                  href="/cart"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-sm bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors"
+                >
+                  <ShoppingBag className="size-3.5" />
+                  <span>Shop Now (ব্যাগ সাজান)</span>
+                  <ArrowRight className="size-3.5" />
+                </Link>
               </div>
             </div>
 
@@ -41,7 +52,7 @@ export function TwoTrackExplainer() {
             <div className="p-4 rounded-sm border border-orange-200 bg-orange-50/40 flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-2 mb-2">
-                  <div className="flex size-7 items-center justify-center rounded-sm bg-orange-600 text-white">
+                  <div className="flex size-7 items-center justify-center rounded-sm bg-orange-600 text-white shrink-0">
                     <Flame className="size-4" />
                   </div>
                   <h3 className="text-sm font-bold text-slate-900">
@@ -49,12 +60,21 @@ export function TwoTrackExplainer() {
                   </h3>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  গ্যাস সিলিন্ডারের অতিরিক্ত ওজন ও নিরাপত্তা সংক্রান্ত কারণে এটি গ্রোসারি কার্টে যুক্ত না হয়ে সরাসরি ১-ক্লিকে বুকিং হয়। দরজায় খালি সিলিন্ডার দিয়ে ডিজিটাল ওজন মেপে সিলিন্ডার বদল করে নিন।
+                  গ্যাস সিলিন্ডারের অতিরিক্ত ওজন ও নিরাপত্তা সংক্রান্ত কারণে এটি গ্রোসারি অর্ডার ছাড়া আলাদা ১-ক্লিকে বুকিং হয়। দরজায় খালি সিলিন্ডার দিয়ে ডিজিটাল ওজন মেপে সিলিন্ডার বদল করে নিন।
                 </p>
               </div>
-              <div className="mt-3 pt-2.5 border-t border-orange-100 flex items-center gap-2 text-[11px] font-semibold text-orange-800">
-                <CheckCircle2 className="size-3.5 text-orange-600 shrink-0" />
-                <span>খালি সিলিন্ডার বদল • ডেডিকেটেড ভ্যান সার্ভিস • দ্রুত ডেলিভারি</span>
+              <div className="mt-3 pt-2.5 border-t border-orange-100 flex flex-wrap items-center justify-between gap-2.5">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-orange-800">
+                  <CheckCircle2 className="size-3.5 text-orange-600 shrink-0" />
+                  <span>খালি সিলিন্ডার বদল • ওজন যাচাই</span>
+                </span>
+                <Link
+                  href="/gas"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-orange-700 hover:text-orange-800 transition-colors"
+                >
+                  <span>গ্যাস বুকিং দেখুন</span>
+                  <ArrowRight className="size-3.5" />
+                </Link>
               </div>
             </div>
           </div>

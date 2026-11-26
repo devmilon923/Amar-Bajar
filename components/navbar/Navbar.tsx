@@ -7,7 +7,6 @@ import {
   Search,
   ShoppingBag,
   Flame,
-  User,
   X,
   Clock,
   ShieldCheck,
@@ -160,7 +159,7 @@ export function Navbar({
           )}
         </div>
 
-        {/* Group 3: Customer Actions (Support | LP Gas Direct | Cart Bag | Login) */}
+        {/* Group 3: Customer Actions (Support | LP Gas Direct | Cart Bag) */}
         <div className="hidden md:flex items-center gap-2.5 shrink-0">
           {/* Customer Support Helpline */}
           <button
@@ -210,17 +209,9 @@ export function Navbar({
               </span>
             </div>
           </Link>
-
-          {/* User Sign In */}
-          <Link href="/#account">
-            <Button variant="outline" size="sm" className="font-semibold text-xs h-10 px-3">
-              <User className="size-3.5" />
-              <span>লগইন</span>
-            </Button>
-          </Link>
         </div>
 
-        {/* Mobile Header Actions (Cleaned: Search + Support + Direct Auth Login) */}
+        {/* Mobile Header Actions (Search + Cart Bag + Support) */}
         <div className="flex items-center gap-1.5 md:hidden">
           <button
             type="button"
@@ -256,17 +247,6 @@ export function Navbar({
           >
             <Headphones className="size-4 text-emerald-600" />
           </button>
-
-          {/* Auth Icon / Login Button (Replaces redundant hamburger drawer) */}
-          <Link
-            href="/#account"
-            className="flex items-center gap-1.5 h-9 px-2.5 rounded-sm border border-slate-200 bg-slate-50/80 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-colors duration-150 cursor-pointer shadow-2xs"
-            title="লগইন / প্রোফাইল"
-            aria-label="লগইন"
-          >
-            <User className="size-4 text-emerald-600" />
-            <span className="font-bold text-slate-800">লগইন</span>
-          </Link>
         </div>
 
       </div>
