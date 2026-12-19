@@ -44,12 +44,11 @@ secureAxios.interceptors.response.use(
         return Promise.reject(error);
       }
     }
-
     return Promise.reject(error);
   },
 );
 
-const useLogin = () => {
+export const useLogin = () => {
   return useMutation({
     mutationKey: ["login"],
     mutationFn: async (data: { email: string; password: string }) => {
