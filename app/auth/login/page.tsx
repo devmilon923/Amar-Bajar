@@ -3,6 +3,7 @@
 import React, { useState, useRef } from "react";
 import { Eye, EyeOff, Lock, Mail, Loader2, ArrowRight } from "lucide-react";
 import { useLogin } from "@/lib/query/axios";
+import { useRouter } from "next/navigation";
 
 interface AdminLoginFormProps {
   onSuccess?: () => void;
@@ -14,7 +15,7 @@ export default function AdminLoginForm({ onSuccess }: AdminLoginFormProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
+  const route = useRouter();
   // Subtle mouse spotlight tracking
   const cardRef = useRef<HTMLDivElement>(null);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
@@ -35,8 +36,9 @@ export default function AdminLoginForm({ onSuccess }: AdminLoginFormProps) {
       await new Promise((resolve) => setTimeout(resolve, 1000));
       console.log(result);
       onSuccess?.();
+      route.push("/admin");
     } catch (err) {
-        console.error(err);
+      console.error(err);
       setError("Invalid credentials. Try again.");
     } finally {
       setIsLoading(false);

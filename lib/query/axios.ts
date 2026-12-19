@@ -75,7 +75,7 @@ export const useProfile = () => {
   return useQuery({
     queryKey: ["profile"],
     queryFn: async () => {
-      const result = await secureAxios.get<OKResponse<TUser>>("/user/profile");
+      const result = await secureAxios.get<OKResponse<TUser>>("/auth/profile");
       return result.data.data;
     },
 

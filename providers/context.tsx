@@ -31,6 +31,7 @@ export default function AuthContextProvider({
   const { data: profileData, isLoading } = useProfile();
   let user = queryUser || profileData || null;
   const router = useRouter();
+  console.log("AuthContextProvider user:", user);
   useEffect(() => {
     if (profileData) {
       setQueryUser(profileData);
