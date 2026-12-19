@@ -1,0 +1,27 @@
+
+AmarBajar:
+
+Main type of product:
+Grocery & Staples (চাল, ডাল, তেল, আটা, চিনি, লবণ এবং নিত্যপ্রয়োজনীয় শুকনো বাজারের জন্য)
+Meat & Fish (গরু, খাসি, মুরগি এবং মাছের জন্য)
+Spices & Masala (সব ধরনের গোটা, গুঁড়া ও রেডি মিক্স মসলার জন্য)
+Beverages (চা, কফি, জুস, সফট ড্রিংকস এবং অন্যান্য পানীয়ের জন্য)
+Medicine & Healthcare (OTC ও প্রেসক্রিপশন ওষুধের জন্য)
+LPG Gas Cylinder (সব ব্র্যান্ডের গ্যাস সিলিন্ডারের জন্য)
+
+
+
+
+
+my name is milon located in bangladesh
+I have 1 year 2 months of industry experience as a Full-Stack Developer, along with around 9 months of project-based freelance experience. 
+
+My expertise includes frontend and backend development, AI-integrated applications, and LLM-based RAG systems.
+here is my 1st AI project i made from scratch. Scratch mean i development this without using any AI framwork like Lanchain or langgraph. why this improtant becouse it's allow me to explore more depath about how context window, short term memory, long term momory, chat isolation, muti channel broadcasting and so many raw think.
+and as a result i have the proof of my work that it's meet my client expection fully and successfully delivered in 2025. if you are intrested so i can share the repository is you intested on it.
+
+also i have work experience to work in team and close communication with foreign client becouse my previous company mostly got cilent from europe.
+addtionally the freelance experience given me more development ownership to handle everything in a single mind. in that way i learn more on system design and cloude deployment. and i admire that i am not fully expert on this system design and cloude deployment becouse it's has too many think but i know basic and hands on work experance on it also.
+
+
+I mostly foucs on quality intead of any MVP. i know MVP is improtant that has an already a speate role but i love to build and complete real scalable stuff that can create impact
